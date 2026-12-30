@@ -1,0 +1,12 @@
+{
+  "appId": "com.ascendos.app",
+  "appName": "Ascend OS",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#050814"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
