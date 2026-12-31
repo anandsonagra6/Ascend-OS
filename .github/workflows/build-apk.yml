@@ -625,8 +625,10 @@ jobs:
             }
 
             private void emitProgress(final String id, final long downloaded, final long total, final String status, final String err) {
-            final String safeErr = (err == null ? "" : err.replace("\\\\", "\\\\\\\\").replace("\"", "\\\\\"").replace("\n", " "));
-            final String js = "try{if(window.__onLocalAiProgress)window.__onLocalAiProgress(\"" + id + "\"," + downloaded + "," + total + ",\"" + status + "\",\"" + safeErr + "\");}catch(e){}";
+            final String qId = org.json.JSONObject.quote(id == null ? "" : id);
+            final String qSt = org.json.JSONObject.quote(status == null ? "" : status);
+            final String qEr = org.json.JSONObject.quote(err == null ? "" : err);
+            final String js = "try{if(window.__onLocalAiProgress)window.__onLocalAiProgress(" + qId + "," + downloaded + "," + total + "," + qSt + "," + qEr + ");}catch(e){}";
             runOnUiThread(() -> {
                 try {
                     if (bridge != null && bridge.getWebView() != null) {
