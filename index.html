@@ -3475,7 +3475,7 @@
 
       const shopQtySelection = {};
 
-      function getCurrentWeekKey() {
+      function getShopWeekKey() {
         const d = new Date();
         const utc = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
         const dayNum = utc.getUTCDay() || 7;
@@ -3486,7 +3486,7 @@
       }
 
       function ensureShopWeeklyState() {
-        const wk = getCurrentWeekKey();
+        const wk = getShopWeekKey();
         if (!state.shopWeeklyPurchases || state.shopWeeklyPurchases.weekKey !== wk) {
           state.shopWeeklyPurchases = { weekKey: wk, counts: {} };
         }
