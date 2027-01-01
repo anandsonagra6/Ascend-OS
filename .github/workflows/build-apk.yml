@@ -259,6 +259,9 @@ jobs:
                 if (!permQueue.isEmpty()) {
                     queueRunning = true;
                     runNextInQueue();
+                } else if (pendingBatteryPrompt) {
+                    pendingBatteryPrompt = false;
+                    requestIgnoreBatteryOptimization();
                 }
             });
             }
@@ -278,7 +281,7 @@ jobs:
             int askCount = prefs.getInt("asked_" + kind, 0);
             prefs.edit().putInt("asked_" + kind, askCount + 1).apply();
 
-            final boolean permanentlyBlocked = askCount >= 1 && !ActivityCompat.shouldShowRequestPermissionRationale(MainActivity.this, group[0]);
+            final boolean permanentlyBlocked = askCount >= 2 && !ActivityCompat.shouldShowRequestPermissionRationale(MainActivity.this, group[0]);
             runOnUiThread(() -> {
                 if (permanentlyBlocked) {
                     openAppPermissionSettings();
@@ -491,7 +494,11 @@ jobs:
             public int onStartCommand(Intent intent, int flags, int startId) {
             String action = intent != null ? intent.getAction() : ACTION_START;
             if (ACTION_STOP.equals(action)) {
-            stopForeground(true);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                stopForeground(STOP_FOREGROUND_REMOVE);
+            } else {
+                stopForeground(true);
+            }
             stopSelf();
             return START_NOT_STICKY;
             }
@@ -517,9 +524,15 @@ jobs:
                 .build();
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(3001, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+                boolean hasLoc = androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                    || androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+                if (!hasLoc) {
+                    stopSelf();
+                    return START_NOT_STICKY;
+                }
+                startForeground(3001, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
             } else {
-            startForeground(3001, n);
+                startForeground(3001, n);
             }
             return START_STICKY;
             }
@@ -706,17 +719,16 @@ jobs:
                             String loc = conn.getHeaderField("Location");
                             conn.disconnect();
                             if (loc == null) throw new java.io.IOException("Redirect missing Location");
-                            curUrl = loc;
+                            curUrl = new java.net.URL(u, loc).toString();
                             continue;
                         }
                         break;
                     }
 
                     if (code == 416 && existing > 0) {
-                        part.renameTo(done);
-                        activeDownloads.put(id, false);
-                        emitProgress(id, done.length(), done.length(), "complete", "");
-                        return;
+                        part.delete();
+                        getSharedPreferences("ascend_local_ai", MODE_PRIVATE).edit().remove("total_" + id).apply();
+                        throw new java.io.IOException("Partial file out of sync (HTTP 416). Please retry download.");
                     }
                     if (code != 200 && code != 206) {
                         throw new java.io.IOException("HTTP " + code);
@@ -756,7 +768,10 @@ jobs:
                     }
                     raf.close(); raf = null;
                     in.close(); in = null;
-                    part.renameTo(done);
+                    if (done.exists()) done.delete();
+                    if (!part.renameTo(done)) {
+                        throw new java.io.IOException("Could not finalize downloaded model file.");
+                    }
                     activeDownloads.put(id, false);
                     emitProgress(id, downloaded, total > 0 ? total : downloaded, "complete", "");
                 } catch (Exception ex) {
@@ -805,6 +820,182 @@ jobs:
             console.log("Added AscendLocalAI resumable downloader bridge to MainActivity.java.");
           '
 
+      - name: Add native hardware step counter bridge (Sensor.TYPE_STEP_COUNTER)
+        run: |
+          node << 'EOF'
+            const fs = require("fs");
+            const path = require("path");
+            const root = "android/app/src/main/java";
+            function findMain(dir) {
+              for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, e.name);
+                if (e.isDirectory()) {
+                  const hit = findMain(full);
+                  if (hit) return hit;
+                } else if (e.name === "MainActivity.java") return full;
+              }
+              return null;
+            }
+            const mainPath = findMain(root);
+            if (!mainPath) { console.log("MainActivity.java not found"); process.exit(1); }
+            let src = fs.readFileSync(mainPath, "utf8");
+            if (src.includes("AscendStepCounter")) { console.log("AscendStepCounter already present."); process.exit(0); }
+
+            if (!src.includes("import android.hardware.Sensor;")) {
+              src = src.replace(
+                "import android.os.Bundle;",
+                "import android.os.Bundle;\nimport android.hardware.Sensor;\nimport android.hardware.SensorEvent;\nimport android.hardware.SensorEventListener;\nimport android.hardware.SensorManager;"
+              );
+            }
+
+            src = src.replace(
+              /(addJavascriptInterface\(new AscendLocalAIBridge\(\),\s*"AscendLocalAI"\);\s*)/,
+              "$1            this.bridge.getWebView().addJavascriptInterface(new AscendStepCounterBridge(), \"AscendStepCounter\");\n"
+            );
+
+            const bridgeCode = [
+              "",
+              "    private SensorManager ascendSensorManager = null;",
+              "    private Sensor ascendStepSensor = null;",
+              "    private SensorEventListener ascendStepListener = null;",
+              "    private volatile long ascendLatestRawSteps = -1L;",
+              "    private volatile boolean ascendStepListening = false;",
+              "",
+              "    private void ensureStepSensorInit() {",
+              "        if (ascendSensorManager == null) {",
+              "            ascendSensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);",
+              "        }",
+              "        if (ascendSensorManager != null && ascendStepSensor == null) {",
+              "            ascendStepSensor = ascendSensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);",
+              "        }",
+              "    }",
+              "",
+              "    private boolean hasActivityRecognitionPerm() {",
+              "        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {",
+              "            return androidx.core.content.ContextCompat.checkSelfPermission(",
+              "                this,",
+              "                android.Manifest.permission.ACTIVITY_RECOGNITION",
+              "            ) == android.content.pm.PackageManager.PERMISSION_GRANTED;",
+              "        }",
+              "        return true;",
+              "    }",
+              "",
+              "    private boolean startHwStepListenerInternal() {",
+              "        ensureStepSensorInit();",
+              "        if (ascendStepSensor == null || !hasActivityRecognitionPerm()) return false;",
+              "        if (ascendStepListening) return true;",
+              "        if (ascendStepListener == null) {",
+              "            ascendStepListener = new SensorEventListener() {",
+              "                @Override",
+              "                public void onSensorChanged(SensorEvent event) {",
+              "                    if (event != null && event.sensor.getType() == Sensor.TYPE_STEP_COUNTER && event.values.length > 0) {",
+              "                        ascendLatestRawSteps = (long) Math.floor(event.values[0]);",
+              "                    }",
+              "                }",
+              "                @Override",
+              "                public void onAccuracyChanged(Sensor sensor, int accuracy) {}",
+              "            };",
+              "        }",
+              "        ascendStepListening = ascendSensorManager.registerListener(",
+              "            ascendStepListener,",
+              "            ascendStepSensor,",
+              "            SensorManager.SENSOR_DELAY_NORMAL",
+              "        );",
+              "        return ascendStepListening;",
+              "    }",
+              "",
+              "    private void stopHwStepListenerInternal() {",
+              "        if (ascendSensorManager != null && ascendStepListener != null && ascendStepListening) {",
+              "            try { ascendSensorManager.unregisterListener(ascendStepListener); } catch (Exception ignored) {}",
+              "        }",
+              "        ascendStepListening = false;",
+              "    }",
+              "",
+              "    @Override",
+              "    public void onResume() {",
+              "        super.onResume();",
+              "        if (hasActivityRecognitionPerm()) {",
+              "            startHwStepListenerInternal();",
+              "        }",
+              "    }",
+              "",
+              "    @Override",
+              "    public void onDestroy() {",
+              "        stopHwStepListenerInternal();",
+              "        super.onDestroy();",
+              "    }",
+              "",
+              "    public class AscendStepCounterBridge {",
+              "        private static final String STEP_PREFS = \"ascend_step_prefs\";",
+              "        private static final String KEY_BASELINE = \"last_hw_steps\";",
+              "",
+              "        @android.webkit.JavascriptInterface",
+              "        public boolean isSupported() {",
+              "            ensureStepSensorInit();",
+              "            return ascendStepSensor != null;",
+              "        }",
+              "",
+              "        @android.webkit.JavascriptInterface",
+              "        public boolean hasPermission() {",
+              "            return hasActivityRecognitionPerm();",
+              "        }",
+              "",
+              "        @android.webkit.JavascriptInterface",
+              "        public boolean startListening() {",
+              "            return startHwStepListenerInternal();",
+              "        }",
+              "",
+              "        @android.webkit.JavascriptInterface",
+              "        public void stopListening() {",
+              "            stopHwStepListenerInternal();",
+              "        }",
+              "",
+              "        @android.webkit.JavascriptInterface",
+              "        public long getRawSteps() {",
+              "            return ascendLatestRawSteps;",
+              "        }",
+              "",
+              "        @android.webkit.JavascriptInterface",
+              "        public long consumeDelta() {",
+              "            if (!hasActivityRecognitionPerm()) return 0L;",
+              "            startHwStepListenerInternal();",
+              "            long current = ascendLatestRawSteps;",
+              "            if (current < 0L) return 0L;",
+              "            android.content.SharedPreferences sp = getSharedPreferences(STEP_PREFS, MODE_PRIVATE);",
+              "            long last = sp.getLong(KEY_BASELINE, -1L);",
+              "            if (last < 0L) {",
+              "                sp.edit().putLong(KEY_BASELINE, current).apply();",
+              "                return 0L;",
+              "            }",
+              "            long delta = (current >= last) ? (current - last) : current;",
+              "            if (delta > 0L) {",
+              "                sp.edit().putLong(KEY_BASELINE, current).apply();",
+              "            }",
+              "            return delta;",
+              "        }",
+              "",
+              "        @android.webkit.JavascriptInterface",
+              "        public String getStatus() {",
+              "            ensureStepSensorInit();",
+              "            android.content.SharedPreferences sp = getSharedPreferences(STEP_PREFS, MODE_PRIVATE);",
+              "            long baseline = sp.getLong(KEY_BASELINE, -1L);",
+              "            return \"{\\\"supported\\\":\" + (ascendStepSensor != null)",
+              "                + \",\\\"hasPermission\\\":\" + hasActivityRecognitionPerm()",
+              "                + \",\\\"listening\\\":\" + ascendStepListening",
+              "                + \",\\\"rawSteps\\\":\" + ascendLatestRawSteps",
+              "                + \",\\\"baseline\\\":\" + baseline + \"}\";",
+              "        }",
+              "    }",
+              ""
+            ].join("\n");
+
+            const lastBrace = src.lastIndexOf("}");
+            if (lastBrace === -1) { console.log("No closing brace in MainActivity.java"); process.exit(1); }
+            src = src.slice(0, lastBrace) + bridgeCode + "}\n";
+            fs.writeFileSync(mainPath, src, "utf8");
+            console.log("Added AscendStepCounter (TYPE_STEP_COUNTER) bridge to MainActivity.java.");
+          EOF
+
       - name: Apply custom Ascend OS launcher icon & splash screen
         run: |
           if [ -f "icon.png" ]; then
@@ -836,9 +1027,9 @@ jobs:
 
       - name: Sync web app into Android project
         run: |
-          if [ -f "index.html" ] && [ ! -f "www/index.html" ]; then
+          if [ -f "index.html" ]; then
             mkdir -p www
-            cp index.html www/index.html
+            cp -f index.html www/index.html
           fi
           npx cap sync android
 
