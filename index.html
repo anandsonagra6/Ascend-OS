@@ -72,8 +72,37 @@
     }
 
     .hud-title {
-      letter-spacing: 0.14em;
+      font-size: 13px;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .hud-title.text-xs {
+      font-size: 12.5px;
+      line-height: 1.3;
+    }
+
+    @media (max-width: 480px) {
+      .hud-title.text-xs {
+        font-size: 12px;
+        letter-spacing: 0.03em;
+      }
+      .hud-title svg {
+        flex-shrink: 0;
+      }
+    }
+
+    @media (min-width: 640px) {
+      .hud-title {
+        letter-spacing: 0.1em;
+      }
+      .hud-title.text-xs {
+        font-size: 13.5px;
+      }
     }
 
     .btn-system {
@@ -438,7 +467,6 @@
 
       <!-- Right Counters & Sound -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="btn-open-pro" type="button" class="hidden" aria-hidden="true"><span id="hdr-pro-label"></span></button>
         <div class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-400/35 text-amber-300 text-xs font-bold" title="Gold Coins">
           <i data-lucide="coins" class="w-3.5 h-3.5"></i>
           <span id="hdr-gold">0</span>
@@ -703,7 +731,7 @@
         </div>
 
         <!-- Live Motion Step Counter -->
-        <div class="hud-panel rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div id="card-step-sensor" role="button" tabindex="0" class="hud-panel rounded-2xl p-5 flex flex-col justify-between gap-4 cursor-pointer hover:border-emerald-400/50 transition">
           <div>
             <div class="flex items-center justify-between gap-2">
               <div class="text-emerald-400 text-xs font-extrabold hud-title flex items-center gap-2">
@@ -723,7 +751,7 @@
             </div>
 
             <div class="flex items-center justify-between text-[11px] text-slate-400 mt-2">
-              <span>Live Accelerometer Peak Detection</span>
+              <span id="step-sensor-mode-label">Live Accelerometer Peak Detection</span>
               <span id="step-pct-label" class="font-bold text-emerald-300">0%</span>
             </div>
           </div>
@@ -732,9 +760,6 @@
             <div class="flex items-center gap-2">
               <button id="btn-step-toggle" type="button" class="flex-1 btn-system py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5">
                 <i data-lucide="radio" class="w-4 h-4"></i> Start Step Sensor
-              </button>
-              <button id="btn-step-sync" type="button" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 hover:bg-emerald-500/30 text-emerald-200 text-xs font-bold">
-                Sync to Quest
               </button>
             </div>
             <div class="flex items-center gap-2">
@@ -780,6 +805,47 @@
         </div>
       </div>
 
+      <!-- Weight Tracking Card (Origin Health style — taps to open full-screen Weight view) -->
+      <button id="btn-open-weight-screen" type="button" class="w-full text-left hud-panel rounded-2xl p-4 sm:p-5 border border-emerald-400/30 hover:border-cyan-400/60 active:scale-[0.99] transition">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-cyan-400 text-xs font-extrabold hud-title flex items-center gap-2">
+              <i data-lucide="scale" class="w-4 h-4 text-emerald-400"></i>
+              <span>[ WEIGHT TRACKER ]</span>
+            </div>
+            <div id="wt-card-updated" class="text-[11px] text-slate-400 mt-0.5">Tap to log &amp; track BMI</div>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold uppercase tracking-wider shrink-0">
+            Open <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+          </span>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-4">
+          <div class="relative w-[132px] h-[78px] shrink-0">
+            <svg viewBox="0 0 140 84" class="w-full h-full" aria-hidden="true">
+              <path d="M 16 74 A 54 54 0 1 1 124 74" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="11" stroke-linecap="round" />
+              <path id="wt-card-arc" d="M 16 74 A 54 54 0 1 1 124 74" fill="none" stroke="#10b981" stroke-width="11" stroke-linecap="round" style="stroke-dasharray: 226; stroke-dashoffset: 130; transition: stroke-dashoffset 0.35s ease;" />
+              <g id="wt-card-pointer" transform="rotate(-35 70 68)">
+                <polygon points="70,22 65,30 75,30" fill="#e2e8f0" />
+              </g>
+            </svg>
+            <div class="absolute inset-x-0 bottom-0 text-center leading-none">
+              <span id="wt-card-val" class="text-2xl font-black text-white tabular-nums">--</span>
+              <span class="text-[11px] text-slate-400 font-semibold ml-0.5">kg</span>
+            </div>
+          </div>
+
+          <div class="flex-1 min-w-0 flex flex-col items-end gap-2">
+            <div class="flex items-center gap-2">
+              <span id="wt-card-bmi" class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-200">BMI --</span>
+              <span id="wt-card-status" class="text-xs font-extrabold text-emerald-400">Add weight</span>
+            </div>
+            <div id="wt-card-delta" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-[11px] font-bold text-slate-300">
+              No previous log
+            </div>
+          </div>
+        </div>
+      </button>
+
       <!-- Tracked Workouts & Activity History -->
       <div class="hud-panel rounded-2xl p-5">
         <div class="flex items-center justify-between mb-3">
@@ -793,54 +859,88 @@
     <!-- ================= TAB 2: FOCUS & ROUTINE ================= -->
     <section id="view-focus" class="tab-view hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Dungeon Focus Timer -->
-        <div class="hud-panel rounded-2xl p-5 flex flex-col justify-between">
+        <!-- Dungeon Focus Timer (Circular Ring UI) -->
+        <div class="hud-panel rounded-2xl p-5 flex flex-col justify-between bg-[#080d1a]">
           <div>
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between mb-3">
               <div class="text-cyan-400 text-xs font-extrabold hud-title glow-text-cyan flex items-center gap-2">
                 <i data-lucide="hourglass" class="w-4 h-4"></i>
                 <span>[ DUNGEON FOCUS GATE ]</span>
               </div>
-              <span id="focus-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">STANDBY</span>
+              <span id="focus-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap shrink-0">STANDBY</span>
             </div>
 
-            <!-- Mode Selector -->
-            <div class="grid grid-cols-3 gap-2 mt-4">
-              <button data-fmode="focus" class="fmode-btn py-2 rounded-xl text-xs font-bold border border-cyan-400/60 bg-cyan-500/20 text-cyan-200">Focus (25m)</button>
-              <button data-fmode="deep" class="fmode-btn py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900/80 text-slate-400 hover:text-white">Deep (50m)</button>
-              <button data-fmode="break" class="fmode-btn py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900/80 text-slate-400 hover:text-white">Recovery (5m)</button>
+            <!-- 4 Preset Pills -->
+            <div class="grid grid-cols-4 gap-2">
+              <button data-fmode="focus" data-seconds="1500" type="button" class="fmode-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold border border-cyan-400/80 bg-cyan-500/15 text-cyan-300 whitespace-nowrap">25m Focus</button>
+              <button data-fmode="deep" data-seconds="2700" type="button" class="fmode-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:text-white whitespace-nowrap">45m Deep</button>
+              <button data-fmode="rest60" data-seconds="60" type="button" class="fmode-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:text-white whitespace-nowrap">60s Rest</button>
+              <button data-fmode="rest90" data-seconds="90" type="button" class="fmode-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:text-white whitespace-nowrap">90s Rest</button>
             </div>
 
-            <!-- Timer Display -->
-            <div class="my-6 text-center">
-              <div id="focus-clock" class="text-4xl sm:text-6xl font-mono font-black tracking-wider text-white glow-text-cyan">25:00</div>
-              <p id="focus-reward-preview" class="text-xs text-cyan-300 mt-2 font-medium">Completion Reward: +60 INT XP &amp; +30 Gold</p>
-            </div>
-
-            <!-- Custom Minutes + Label -->
-            <div class="flex flex-col sm:flex-row gap-2 mb-4">
-              <input id="focus-task-input" type="text" placeholder="What are you conquering?" class="w-full sm:flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-950/90 border border-cyan-500/30 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-              <div class="flex items-center gap-1.5 sm:w-32 shrink-0">
-                <input id="focus-custom-min" type="number" min="1" max="180" value="25" class="flex-1 min-w-0 px-2.5 py-2.5 rounded-xl bg-slate-950/90 border border-cyan-500/30 text-xs text-white text-center focus:outline-none focus:border-cyan-400" title="Custom minutes" />
-                <button id="btn-set-custom-min" type="button" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300 shrink-0">Set</button>
+            <!-- Circular Gradient Ring Timer -->
+            <div class="relative mx-auto my-5 w-[248px] h-[248px] sm:w-[272px] sm:h-[272px] flex items-center justify-center">
+              <svg class="w-full h-full" viewBox="0 0 260 260" aria-hidden="true">
+                <defs>
+                  <linearGradient id="focusRingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#a855f7" />
+                    <stop offset="50%" stop-color="#6366f1" />
+                    <stop offset="100%" stop-color="#00e5ff" />
+                  </linearGradient>
+                </defs>
+                <!-- Subtle outer halo ring -->
+                <circle cx="130" cy="130" r="122" fill="none" stroke="rgba(56,189,248,0.18)" stroke-width="1.5" />
+                <!-- Inner dark face + dim track -->
+                <circle cx="130" cy="130" r="108" fill="#101626" stroke="rgba(255,255,255,0.06)" stroke-width="14" />
+                <!-- Animated anticlockwise depleting ring -->
+                <circle
+                  id="focus-ring-progress"
+                  cx="130"
+                  cy="130"
+                  r="108"
+                  fill="none"
+                  stroke="url(#focusRingGrad)"
+                  stroke-width="14"
+                  stroke-linecap="round"
+                  transform="rotate(-90 130 130)"
+                  style="stroke-dasharray: 678.584; stroke-dashoffset: 0; transition: stroke-dashoffset 0.35s linear;"
+                />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4 pointer-events-none">
+                <div id="focus-clock" class="text-5xl sm:text-[56px] font-black tracking-tight text-white tabular-nums leading-none">25:00</div>
+                <div id="focus-mode-label" class="text-xs font-black tracking-[0.22em] text-cyan-300 uppercase mt-2">FOCUS</div>
+                <p id="focus-reward-preview" class="text-[11px] text-slate-400 mt-1.5 font-medium">+35 XP • +20 Gold • +Boss DMG</p>
               </div>
+            </div>
+
+            <!-- -1m / +1m Quick Adjust -->
+            <div class="flex items-center justify-center gap-3 mb-5">
+              <button id="btn-focus-minus-1m" type="button" class="min-w-[82px] py-2.5 px-4 rounded-xl bg-[#0d1424] border border-slate-700/80 hover:border-slate-500 text-xs font-bold text-slate-300 active:scale-95 transition">-1m</button>
+              <button id="btn-focus-plus-1m" type="button" class="min-w-[82px] py-2.5 px-4 rounded-xl bg-[#0d1424] border border-slate-700/80 hover:border-cyan-400/70 text-xs font-bold text-cyan-300 active:scale-95 transition">+1m</button>
             </div>
           </div>
 
-          <!-- Timer Controls -->
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btn-focus-start" type="button" class="flex-1 btn-system py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2">
-              <i data-lucide="play" class="w-4 h-4"></i> Start Gate
-            </button>
-            <button id="btn-focus-pause" type="button" class="hidden flex-1 py-3 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2">
-              <i data-lucide="pause" class="w-4 h-4"></i> Pause
-            </button>
-            <button id="btn-focus-reset" type="button" class="px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 text-slate-300 text-xs font-bold">
-              Reset
-            </button>
-            <button id="btn-focus-finish-now" type="button" class="px-3.5 py-3 rounded-xl bg-emerald-500/20 border border-emerald-400/50 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold" title="Log session as completed">
-              Log Done
-            </button>
+          <!-- Primary Start / Reset Bar -->
+          <div class="space-y-3">
+            <div class="flex items-center gap-2.5">
+              <button id="btn-focus-start" type="button" class="flex-1 h-12 rounded-2xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 active:scale-[0.99] transition">
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i> Start
+              </button>
+              <button id="btn-focus-pause" type="button" class="hidden flex-1 h-12 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 active:scale-[0.99] transition">
+                <i data-lucide="pause" class="w-4 h-4 fill-current"></i> Pause
+              </button>
+              <button id="btn-focus-reset" type="button" class="w-12 h-12 rounded-2xl bg-[#10182b] border border-slate-700/80 hover:border-cyan-400/60 text-white flex items-center justify-center shrink-0 active:scale-95 transition" title="Reset Timer" aria-label="Reset Timer">
+                <i data-lucide="rotate-cw" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <!-- Optional Task Label + Log Done -->
+            <div class="flex items-center gap-2 pt-1">
+              <input id="focus-task-input" type="text" placeholder="Optional: what are you conquering?" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+              <button id="btn-focus-finish-now" type="button" class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/40 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-bold shrink-0" title="Log session as completed">
+                Log Done
+              </button>
+            </div>
           </div>
         </div>
 
@@ -851,7 +951,7 @@
               <i data-lucide="clock" class="w-4 h-4"></i>
               <span>[ DAILY ROUTINE TIMELINE ]</span>
             </div>
-            <span id="routine-done-count" class="text-xs font-bold text-cyan-300">0 / 0</span>
+            <span id="routine-done-count" class="text-[11px] sm:text-xs font-bold text-cyan-300 whitespace-nowrap shrink-0">0 / 0</span>
           </div>
 
           <div id="routine-list" class="space-y-2 flex-1 max-h-80 overflow-y-auto overflow-x-hidden pr-0.5"></div>
@@ -870,8 +970,8 @@
       <!-- Recent Focus Logs -->
       <div class="hud-panel rounded-2xl p-5">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-xs font-extrabold text-cyan-400 hud-title">[ COMPLETED FOCUS DUNGEONS ]</h2>
-          <span id="total-focus-mins" class="text-xs font-bold text-slate-300">Total: 0 mins</span>
+          <h2 class="text-xs font-extrabold text-cyan-400 hud-title">[ COMPLETED FOCUS ]</h2>
+          <span id="total-focus-mins" class="text-[11px] sm:text-xs font-bold text-slate-300 whitespace-nowrap shrink-0">Total: 0 mins</span>
         </div>
         <div id="focus-log-list" class="space-y-2 text-xs text-slate-300"></div>
       </div>
@@ -959,9 +1059,12 @@
 
       <!-- 7-Day XP & Consistency Chart -->
       <div class="hud-panel rounded-2xl p-5">
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center justify-between gap-2 mb-3">
           <h3 class="text-xs font-extrabold text-cyan-400 hud-title">[ 7-DAY XP GROWTH LOG ]</h3>
-          <span class="text-xs text-slate-400">Automatically recorded daily</span>
+          <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-900/90 border border-slate-700/80 shrink-0">
+            <button id="btn-xp-chart-bar" type="button" data-xp-view="bar" class="xp-view-btn px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/50">Bar</button>
+            <button id="btn-xp-chart-line" type="button" data-xp-view="line" class="xp-view-btn px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-white border border-transparent">Graph</button>
+          </div>
         </div>
         <div class="relative h-56 w-full">
           <canvas id="xp-history-chart"></canvas>
@@ -1178,7 +1281,7 @@
       <!-- FEATURE 4: COLLECTIBLE SHADOW ALLIES & PASSIVE PERKS -->
       <div class="hud-panel-purple rounded-2xl p-5">
         <div class="flex items-center justify-between gap-2 mb-3">
-          <h3 class="text-xs font-extrabold text-purple-300 hud-title">[ SHADOW ALLIES &amp; PASSIVE PERKS ]</h3>
+          <h3 class="text-xs font-extrabold text-purple-300 hud-title">[ SHADOW ALLIES &amp; PERKS ]</h3>
           <span id="ally-bonus-badge" class="text-[11px] font-bold text-emerald-300">Active Bonus: +0% XP</span>
         </div>
         <div id="shadow-allies-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -1186,7 +1289,7 @@
 
       <!-- Achievements / Titles -->
       <div class="hud-panel rounded-2xl p-5">
-        <h3 class="text-xs font-extrabold text-cyan-400 hud-title mb-3">[ UNLOCKABLE TITLES &amp; ACHIEVEMENTS ]</h3>
+        <h3 class="text-xs font-extrabold text-cyan-400 hud-title mb-3">[ TITLES &amp; ACHIEVEMENTS ]</h3>
         <div id="achievements-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
@@ -1297,7 +1400,7 @@
         <div>
           <div class="text-amber-300 text-xs font-extrabold hud-title flex items-center gap-2">
             <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-            <span>[ SYSTEM STORE — 100% FREE IN-GAME GOLD ]</span>
+            <span>[ SYSTEM STORE ]</span>
           </div>
           <p class="text-xs sm:text-sm text-slate-300 mt-1">Earn Gold from quests and spend it on power-ups or real-life guilt-free rewards you define.</p>
         </div>
@@ -1323,7 +1426,7 @@
 
       <!-- Shop Items Grid -->
       <div class="hud-panel rounded-2xl p-5">
-        <h3 class="text-xs font-extrabold text-cyan-400 hud-title mb-3">[ AVAILABLE REWARDS &amp; CONSUMABLES ]</h3>
+        <h3 class="text-xs font-extrabold text-cyan-400 hud-title mb-3">[ REWARDS &amp; CONSUMABLES ]</h3>
         <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
       </div>
     </section>
@@ -1437,6 +1540,10 @@
           </div>
           <input id="nr-cost" type="hidden" value="100" />
         </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Weekly Purchase Limit</label>
+          <input id="nr-weekly-limit" type="number" min="1" max="50" value="5" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-cyan-500/35 text-sm text-white focus:outline-none" />
+        </div>
         <div class="flex justify-end gap-2 pt-2">
           <button data-close-modal="modal-add-reward" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Cancel</button>
           <button type="submit" class="btn-system px-5 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider">Create Reward</button>
@@ -1457,58 +1564,20 @@
     </div>
   </div>
 
-  <!-- ASCEND PRO Subscription Paywall Modal -->
-  <div id="modal-pro" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="hud-panel-purple rounded-2xl w-full max-w-md p-5 sm:p-6 space-y-4 border-2 border-amber-400/60 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <div class="flex items-center gap-1.5 text-amber-300 text-xs font-black tracking-widest uppercase">
-            <i data-lucide="crown" class="w-4 h-4"></i>
-            <span>[ ASCEND PRO MEMBERSHIP ]</span>
-          </div>
-          <h3 class="text-lg font-black text-white mt-1">Unlock Your Full Potential</h3>
-        </div>
-        <button data-close-modal="modal-pro" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <!-- LEVEL UP CELEBRATION MODAL -->
+  <div id="modal-level-up" class="hidden fixed inset-0 z-[90] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="hud-panel rounded-2xl w-full max-w-sm p-6 text-center space-y-4 border-2 border-amber-400/70 shadow-2xl">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/60 flex items-center justify-center">
+        <i data-lucide="trophy" class="w-7 h-7 text-amber-300"></i>
       </div>
-
-      <div id="pro-active-status" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-xs text-emerald-200 flex items-center justify-between gap-2">
-        <span><strong>ASCEND PRO ACTIVE</strong> · Plan: <span id="pro-plan-name">Yearly</span></span>
-        <button id="btn-cancel-pro-demo" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-600 text-[11px] font-bold text-slate-300">Switch to Free</button>
+      <div>
+        <div class="text-[11px] font-black tracking-[0.25em] uppercase text-amber-300">[ LEVEL UP ]</div>
+        <h3 id="lvlup-detail" class="text-xl font-black text-white mt-1.5">You ascended!</h3>
+        <p id="lvlup-rank-note" class="text-sm font-bold text-cyan-300 mt-1">Current Rank: E</p>
       </div>
-
-      <ul class="space-y-2 text-xs text-slate-200">
-        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>Unlimited Daily Quests</strong> (Free tier capped at 7)</span></li>
-        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>AI Tactical Coach</strong> with weakest-stat quest generator</span></li>
-        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>3 Exclusive HUD Aura Themes</strong> (Violet, Crimson, Emerald)</span></li>
-        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>Unlimited Auto Streak Freeze</strong> protection</span></li>
-        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>CSV Performance Export</strong> for full analytics</span></li>
-      </ul>
-
-      <div class="grid grid-cols-3 gap-2 pt-1">
-        <button data-plan="monthly" type="button" class="plan-btn p-2.5 rounded-xl border border-slate-600 bg-slate-900/90 text-center">
-          <div class="text-[10px] font-bold text-slate-400 uppercase">Monthly</div>
-          <div class="text-sm font-black text-white mt-0.5">&#8377;99</div>
-          <div class="text-[10px] text-slate-400">/ month</div>
-        </button>
-        <button data-plan="yearly" type="button" class="plan-btn p-2.5 rounded-xl border-2 border-amber-400 bg-amber-500/15 text-center">
-          <div class="text-[10px] font-extrabold text-amber-300 uppercase">Best Value</div>
-          <div class="text-sm font-black text-white mt-0.5">&#8377;699</div>
-          <div class="text-[10px] text-amber-200">/ year (-41%)</div>
-        </button>
-        <button data-plan="lifetime" type="button" class="plan-btn p-2.5 rounded-xl border border-slate-600 bg-slate-900/90 text-center">
-          <div class="text-[10px] font-bold text-purple-300 uppercase">Lifetime</div>
-          <div class="text-sm font-black text-white mt-0.5">&#8377;1,499</div>
-          <div class="text-[10px] text-slate-400">one-time</div>
-        </button>
-      </div>
-
-      <button id="btn-subscribe-now" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-purple-600 hover:brightness-110 text-white font-black text-xs uppercase tracking-wider shadow-lg">
-        Activate Ascend Pro (Test Mode)
+      <button data-close-modal="modal-level-up" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-white font-extrabold text-xs uppercase tracking-wider">
+        Continue
       </button>
-
-      <p class="text-[10px] text-slate-400 text-center leading-relaxed">
-        Test mode unlocks all Pro features immediately on this device. Connect your Google Play Billing / RevenueCat or Razorpay checkout link in <code class="text-cyan-300">BILLING_CONFIG</code> before Play Store launch.
-      </p>
     </div>
   </div>
 
@@ -2001,23 +2070,471 @@
     </div>
   </div>
 
+  <!-- ================= WEIGHT TRACKER FULL-SCREEN MODAL (Origin Health style) ================= -->
+  <div id="modal-weight-tracker" class="hidden fixed inset-0 z-[72] bg-[#050814] overflow-y-auto">
+    <div class="sticky top-0 z-20 bg-[#050814]/95 backdrop-blur-md border-b border-cyan-500/20 px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="btn-wt-back" type="button" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700/80 text-white flex items-center justify-center shrink-0 hover:border-cyan-400" aria-label="Back">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <h2 class="text-base font-black text-white hud-title">Weight</h2>
+      </div>
+      <div class="flex items-center gap-2 relative shrink-0">
+        <button id="btn-wt-open-add" type="button" class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 flex items-center justify-center hover:bg-cyan-500/25" aria-label="Add weight">
+          <i data-lucide="plus" class="w-5 h-5"></i>
+        </button>
+        <button id="btn-wt-menu" type="button" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700/80 text-slate-200 flex items-center justify-center hover:border-cyan-400" aria-label="More options">
+          <i data-lucide="more-vertical" class="w-5 h-5"></i>
+        </button>
+        <div id="wt-overflow-menu" class="hidden absolute right-0 top-11 w-44 rounded-2xl bg-[#0d1426] border border-cyan-500/30 shadow-2xl py-1.5 z-30">
+          <button id="btn-wt-all-data" type="button" class="w-full px-4 py-2.5 text-left text-xs font-bold text-slate-100 hover:bg-slate-800/80 flex items-center gap-2">
+            <i data-lucide="list" class="w-4 h-4 text-cyan-300"></i> All data
+          </button>
+          <button id="btn-wt-modify-height" type="button" class="w-full px-4 py-2.5 text-left text-xs font-bold text-slate-100 hover:bg-slate-800/80 flex items-center gap-2">
+            <i data-lucide="ruler" class="w-4 h-4 text-emerald-300"></i> Modify height
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-xl mx-auto px-4 py-4 pb-16 space-y-5">
+      <div class="grid grid-cols-4 gap-1 p-1 rounded-full bg-slate-900/90 border border-slate-700/80">
+        <button type="button" data-wt-range="recents" class="wt-range-btn py-2 rounded-full text-xs font-bold bg-slate-800 text-white shadow">Recents</button>
+        <button type="button" data-wt-range="week" class="wt-range-btn py-2 rounded-full text-xs font-bold text-slate-400 hover:text-white">Week</button>
+        <button type="button" data-wt-range="month" class="wt-range-btn py-2 rounded-full text-xs font-bold text-slate-400 hover:text-white">Month</button>
+        <button type="button" data-wt-range="year" class="wt-range-btn py-2 rounded-full text-xs font-bold text-slate-400 hover:text-white">Year</button>
+      </div>
+
+      <div id="wt-panel-recents" class="space-y-5">
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <div class="text-[11px] text-slate-400 font-semibold">Weight</div>
+            <div class="mt-0.5"><span id="wt-rec-weight" class="text-2xl font-black text-white tabular-nums">--</span><span class="text-xs text-slate-400 ml-1">kg</span></div>
+            <div id="wt-rec-date" class="text-[11px] text-slate-500 mt-0.5">No entry</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400 font-semibold">BMI</div>
+            <div id="wt-rec-bmi" class="text-2xl font-black text-white tabular-nums mt-0.5">--</div>
+            <div id="wt-rec-height-lbl" class="text-[11px] text-slate-500 mt-0.5">Height: 170 cm</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400 font-semibold">Body fat %</div>
+            <div id="wt-rec-bf" class="text-2xl font-black text-white tabular-nums mt-0.5">--</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Optional</div>
+          </div>
+        </div>
+
+        <div class="relative mx-auto w-[256px] h-[256px] flex items-center justify-center">
+          <svg viewBox="0 0 260 260" class="w-full h-full" aria-hidden="true">
+            <circle cx="130" cy="130" r="118" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1" />
+            <path d="M 65.7 206.6 A 100 100 0 0 1 32.1 109.6" fill="none" stroke="#3b82f6" stroke-width="15" stroke-linecap="round" />
+            <path d="M 39.2 88.2 A 100 100 0 0 1 124.8 30.1" fill="none" stroke="#10b981" stroke-width="15" stroke-linecap="round" />
+            <path d="M 145.6 31.2 A 100 100 0 0 1 225.0 98.4" fill="none" stroke="#f59e0b" stroke-width="15" stroke-linecap="round" />
+            <path d="M 229.6 121.3 A 100 100 0 0 1 194.3 206.6" fill="none" stroke="#ef4444" stroke-width="15" stroke-linecap="round" />
+            <circle cx="130" cy="130" r="76" fill="#0d1426" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+            <g id="wt-big-pointer" transform="rotate(-35 130 130)" style="transition: transform 0.45s cubic-bezier(0.22,1,0.36,1);">
+              <polygon points="130,42 123,55 137,55" fill="#e2e8f0" />
+            </g>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+            <div class="leading-none">
+              <span id="wt-big-val" class="text-5xl font-black text-white tabular-nums">--</span><span class="text-sm text-slate-400 font-semibold ml-1">kg</span>
+            </div>
+            <div id="wt-big-cat" class="text-sm font-extrabold text-emerald-400 mt-2">Add entry</div>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <span id="wt-rec-delta-pill" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-slate-900 border border-slate-700/80 text-xs font-bold text-slate-300">
+            Log your first weight with the + button
+          </span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 text-center text-[10px] font-bold">
+          <div class="flex items-center justify-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500 shrink-0"></span>Under</div>
+          <div class="flex items-center justify-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 shrink-0"></span>Normal</div>
+          <div class="flex items-center justify-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 shrink-0"></span>Over</div>
+          <div class="flex items-center justify-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-red-500 shrink-0"></span>Obese</div>
+        </div>
+      </div>
+
+      <div id="wt-panel-trend" class="hidden space-y-4">
+        <div>
+          <div id="wt-trend-label" class="text-xs text-slate-400 font-semibold">Average weight</div>
+          <div class="mt-0.5"><span id="wt-trend-avg" class="text-3xl font-black text-white tabular-nums">--</span><span id="wt-trend-unit" class="text-sm text-slate-400 ml-1">kg</span></div>
+          <div id="wt-trend-range" class="text-xs text-slate-500 mt-0.5"></div>
+        </div>
+
+        <div class="hud-panel rounded-2xl p-3.5 border border-slate-700/70">
+          <div class="relative h-56 w-full">
+            <canvas id="wt-trend-chart"></canvas>
+          </div>
+          <div id="wt-trend-empty" class="hidden text-center text-xs text-slate-400 py-6">No entries recorded in this range yet. Tap + to add one.</div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 text-center text-[10px] font-bold">
+          <div class="flex items-center justify-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500 shrink-0"></span>Under</div>
+          <div class="flex items-center justify-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 shrink-0"></span>Normal</div>
+          <div class="flex items-center justify-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 shrink-0"></span>Over</div>
+          <div class="flex items-center justify-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-red-500 shrink-0"></span>Obese</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-wt-metric="weight" class="wt-metric-btn py-2.5 rounded-xl text-xs font-extrabold border border-cyan-400/70 bg-cyan-500/15 text-cyan-200">Weight</button>
+          <button type="button" data-wt-metric="bodyFat" class="wt-metric-btn py-2.5 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900 text-slate-300">Body fat percentage</button>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-2">
+        <h3 class="text-sm font-black text-white">About weight</h3>
+        <div class="hud-panel rounded-2xl p-4 border border-slate-800 text-xs text-slate-300 leading-relaxed">
+          Weight is an important indicator of overall health. The Body Mass Index (BMI), calculated from height and weight, reflects whether a person is underweight (&lt;18.5), normal (18.5–24.9), overweight (25–29.9), or obese (30+).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD WEIGHT SHEET MODAL -->
+  <div id="modal-weight-add" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-[#0d1426] border border-cyan-500/30 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <button id="btn-wt-add-cancel" type="button" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 flex items-center justify-center" aria-label="Close">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <h3 class="text-base font-black text-white">Add weight</h3>
+        <button id="btn-wt-add-save" type="button" disabled class="w-11 h-9 rounded-full bg-slate-700 text-slate-400 cursor-not-allowed opacity-70 flex items-center justify-center font-black transition" aria-label="Save">
+          <i data-lucide="check" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="rounded-2xl bg-slate-950/90 border border-slate-800 divide-y divide-slate-800 overflow-hidden">
+        <label class="flex items-center justify-between px-4 py-3.5 text-sm">
+          <span class="font-bold text-slate-200">Date</span>
+          <input id="wt-add-date" type="date" class="bg-transparent text-right text-cyan-300 font-semibold focus:outline-none" />
+        </label>
+        <label class="flex items-center justify-between px-4 py-3.5 text-sm">
+          <span class="font-bold text-slate-200">Time</span>
+          <input id="wt-add-time" type="time" class="bg-transparent text-right text-cyan-300 font-semibold focus:outline-none" />
+        </label>
+        <label class="flex items-center justify-between px-4 py-3.5 text-sm">
+          <span class="font-bold text-slate-200">Weight (kg)</span>
+          <input id="wt-add-kg" type="number" step="0.1" min="20" max="300" placeholder="Required" class="w-28 bg-transparent text-right text-white font-extrabold placeholder-slate-500 focus:outline-none" />
+        </label>
+        <label class="flex items-center justify-between px-4 py-3.5 text-sm">
+          <span class="font-bold text-slate-200">Body fat (%)</span>
+          <input id="wt-add-bf" type="number" step="0.1" min="3" max="75" placeholder="Optional %" class="w-28 bg-transparent text-right text-white font-extrabold placeholder-slate-500 focus:outline-none" />
+        </label>
+      </div>
+      <div id="wt-add-error" class="hidden text-[11px] font-bold text-rose-400 text-center px-2"></div>
+    </div>
+  </div>
+
+  <!-- ALL DATA FULL-SCREEN MODAL -->
+  <div id="modal-weight-all-data" class="hidden fixed inset-0 z-[82] bg-[#050814] overflow-y-auto">
+    <div class="sticky top-0 z-10 bg-[#050814]/95 backdrop-blur-md border-b border-cyan-500/20 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <button id="btn-wt-all-back" type="button" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700/80 text-white flex items-center justify-center" aria-label="Back">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <h3 class="text-base font-black text-white">All data</h3>
+      </div>
+      <span id="wt-all-count" class="text-xs font-bold text-cyan-300">0 entries</span>
+    </div>
+    <div class="max-w-xl mx-auto px-4 py-4 pb-16 space-y-2.5">
+      <div class="text-xs font-semibold text-slate-400 px-1">Weight / Body fat percentage</div>
+      <div id="wt-all-list" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- MODIFY HEIGHT PICKER MODAL -->
+  <div id="modal-weight-height" class="hidden fixed inset-0 z-[84] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#0d1426] border border-cyan-500/30 p-6 space-y-5 text-center">
+      <h3 class="text-lg font-black text-white">Height</h3>
+      <div class="flex items-center justify-center gap-4">
+        <button id="btn-wt-h-minus" type="button" class="w-11 h-11 rounded-full bg-slate-900 border border-slate-700 text-white text-xl font-black hover:border-cyan-400">−</button>
+        <div class="min-w-[120px]">
+          <div id="wt-h-prev" class="text-sm text-slate-500 font-semibold">169</div>
+          <div class="text-3xl font-black text-white my-1"><span id="wt-h-val">170</span> <span class="text-base text-cyan-300">cm</span></div>
+          <div id="wt-h-next" class="text-sm text-slate-500 font-semibold">171</div>
+        </div>
+        <button id="btn-wt-h-plus" type="button" class="w-11 h-11 rounded-full bg-slate-900 border border-slate-700 text-white text-xl font-black hover:border-cyan-400">+</button>
+      </div>
+      <input id="wt-h-slider" type="range" min="100" max="230" value="170" class="w-full accent-cyan-400" />
+      <div class="space-y-2 pt-1">
+        <button id="btn-wt-h-ok" type="button" class="w-full py-3 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-sm">OK</button>
+        <button id="btn-wt-h-cancel" type="button" class="w-full py-3 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== ORIGIN HEALTH STYLE STEP COUNTER ANALYTICS ==================== -->
+  <div id="modal-steps-analytics" class="hidden fixed inset-0 z-[82] bg-[#060913] overflow-y-auto">
+    <div class="max-w-lg mx-auto min-h-screen flex flex-col pb-10">
+      <!-- Sticky Top Bar -->
+      <div class="sticky top-0 z-20 flex items-center justify-between px-4 py-3.5 bg-[#060913]/95 backdrop-blur border-b border-cyan-500/15">
+        <button id="btn-steps-close" type="button" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-200 hover:bg-slate-800/80" aria-label="Back">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <h2 class="text-base font-black text-white tracking-wide flex-1 ml-1">Steps</h2>
+        <button id="btn-steps-quick-goal" type="button" class="px-3 py-1.5 rounded-full bg-slate-900 border border-cyan-500/30 hover:border-cyan-400 text-[11px] font-bold text-cyan-200 flex items-center gap-1">
+          <i data-lucide="target" class="w-3.5 h-3.5"></i> Goal
+        </button>
+      </div>
+
+      <!-- Segmented Tabs: Day | Week | Month | Year -->
+      <div class="px-4 pt-4">
+        <div class="grid grid-cols-4 gap-1 p-1 rounded-full bg-slate-900/90 border border-slate-800">
+          <button type="button" data-step-tab="day" class="steps-tab-btn py-1.5 rounded-full text-xs font-extrabold transition bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">Day</button>
+          <button type="button" data-step-tab="week" class="steps-tab-btn py-1.5 rounded-full text-xs font-bold transition text-slate-400 hover:text-white border border-transparent">Week</button>
+          <button type="button" data-step-tab="month" class="steps-tab-btn py-1.5 rounded-full text-xs font-bold transition text-slate-400 hover:text-white border border-transparent">Month</button>
+          <button type="button" data-step-tab="year" class="steps-tab-btn py-1.5 rounded-full text-xs font-bold transition text-slate-400 hover:text-white border border-transparent">Year</button>
+        </div>
+      </div>
+
+      <!-- Hero Stat Row -->
+      <div class="px-5 pt-5 flex items-end justify-between gap-3">
+        <div>
+          <div id="steps-hero-label" class="text-xs font-semibold text-slate-400">Total</div>
+          <div class="flex items-baseline gap-1.5 mt-0.5">
+            <span id="steps-hero-value" class="text-4xl font-mono font-black text-white tracking-tight">0</span>
+            <span class="text-sm font-semibold text-slate-400">steps</span>
+          </div>
+          <div id="steps-hero-subtitle" class="text-xs text-slate-400 mt-1">Today</div>
+        </div>
+        <button id="btn-steps-edit-goal" type="button" class="flex items-center gap-2.5 text-left rounded-2xl px-2.5 py-2 hover:bg-slate-900/80 transition">
+          <svg width="36" height="36" viewBox="0 0 36 36" class="shrink-0">
+            <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="3.5"></circle>
+            <circle id="steps-goal-ring-arc" cx="18" cy="18" r="14" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="87.96" transform="rotate(-90 18 18)"></circle>
+          </svg>
+          <div>
+            <div class="text-xs font-bold text-slate-200 flex items-center gap-0.5">
+              Goal <span id="steps-hero-goal-val" class="text-white">8,000</span> steps
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i>
+            </div>
+            <div id="steps-hero-goal-pct" class="text-[11px] font-semibold text-slate-400">Progress 0%</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Main Chart Canvas (Hourly / Weekly / Monthly / Yearly) -->
+      <div class="px-4 pt-3">
+        <div class="rounded-2xl bg-[#0b1120] border border-cyan-500/15 p-3">
+          <div class="relative h-[220px]">
+            <canvas id="steps-main-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Header -->
+      <div class="px-5 pt-6 pb-2 flex items-center justify-between">
+        <h3 class="text-base font-black text-white">Summary</h3>
+        <button id="btn-steps-view-summary" type="button" class="text-xs font-bold text-cyan-300 hover:text-cyan-200 flex items-center gap-0.5">
+          View all <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Daily Summary Card -->
+      <div class="px-4 space-y-3">
+        <div class="rounded-2xl bg-[#0f172a] border border-slate-800/90 p-4 space-y-3">
+          <div id="steps-daily-headline" class="text-sm font-bold text-white leading-snug">Track more days to compare with your usual average.</div>
+          <div class="flex items-center gap-6">
+            <div>
+              <div class="flex items-center gap-1.5 text-[11px] text-slate-400 font-semibold">
+                <span class="w-2 h-2 rounded-full bg-sky-400 inline-block"></span> Today
+              </div>
+              <div class="text-lg font-mono font-black text-white mt-0.5"><span id="steps-daily-today-val">0</span> <span class="text-[11px] font-semibold text-slate-400">steps</span></div>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5 text-[11px] text-slate-400 font-semibold">
+                <span class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span> Average
+              </div>
+              <div class="text-lg font-mono font-black text-white mt-0.5"><span id="steps-daily-avg-val">0</span> <span class="text-[11px] font-semibold text-slate-400">steps</span></div>
+            </div>
+          </div>
+          <div class="relative h-[145px] pt-1">
+            <canvas id="steps-daily-cum-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Past 7 Days Card -->
+        <div class="rounded-2xl bg-[#0f172a] border border-slate-800/90 p-4 space-y-3">
+          <div id="steps-7d-headline" class="text-sm font-bold text-white leading-snug">For the past 7 days, your daily average step count is 0 steps.</div>
+          <div>
+            <div class="text-[11px] text-slate-400 font-semibold">Average</div>
+            <div class="text-xl font-mono font-black text-white"><span id="steps-7d-avg-val">0</span> <span class="text-xs font-semibold text-slate-400">steps</span></div>
+          </div>
+          <div class="relative h-[135px]">
+            <canvas id="steps-7d-bar-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- About Step Count Card -->
+        <div class="rounded-2xl bg-[#0f172a] border border-slate-800/90 p-4 space-y-2">
+          <h4 class="text-sm font-black text-white">About step count</h4>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Steps includes the total number of steps you take during a day's activities, including all steps taken while walking or running with your phone.
+          </p>
+          <p id="steps-about-more" class="hidden text-xs text-slate-400 leading-relaxed">
+            Ascend OS tracks your daily step counts locally using your phone's motion sensor (plus any manual adds or synced Walking quests). Your step goal and full day/week/month/year history stay saved on your device.
+          </p>
+          <button id="btn-steps-about-toggle" type="button" class="text-xs font-bold text-sky-400 hover:text-sky-300">View more</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STEP SUMMARY (VIEW ALL) SCREEN ==================== -->
+  <div id="modal-step-summary" class="hidden fixed inset-0 z-[83] bg-[#060913] overflow-y-auto">
+    <div class="max-w-lg mx-auto min-h-screen flex flex-col pb-10">
+      <div class="sticky top-0 z-20 flex items-center gap-2 px-4 py-3.5 bg-[#060913]/95 backdrop-blur border-b border-cyan-500/15">
+        <button id="btn-steps-summary-close" type="button" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-200 hover:bg-slate-800/80" aria-label="Back">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <h2 class="text-base font-black text-white tracking-wide">Step summary</h2>
+      </div>
+
+      <div class="px-4 pt-4 space-y-5">
+        <!-- Daily summary -->
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold text-slate-400 px-1 uppercase tracking-wider">Daily summary</div>
+          <div class="rounded-2xl bg-[#0f172a] border border-slate-800/90 p-4 space-y-3">
+            <div id="sum-daily-headline" class="text-sm font-bold text-white leading-snug">Track more days to compare with your usual average.</div>
+            <div class="flex items-center gap-6">
+              <div>
+                <div class="flex items-center gap-1.5 text-[11px] text-slate-400 font-semibold">
+                  <span class="w-2 h-2 rounded-full bg-sky-400 inline-block"></span> Today
+                </div>
+                <div class="text-lg font-mono font-black text-white mt-0.5"><span id="sum-daily-today-val">0</span> <span class="text-[11px] font-semibold text-slate-400">steps</span></div>
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5 text-[11px] text-slate-400 font-semibold">
+                  <span class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span> Average
+                </div>
+                <div class="text-lg font-mono font-black text-white mt-0.5"><span id="sum-daily-avg-val">0</span> <span class="text-[11px] font-semibold text-slate-400">steps</span></div>
+              </div>
+            </div>
+            <div class="relative h-[145px]">
+              <canvas id="sum-daily-cum-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly summary -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-extrabold text-slate-400 px-1 uppercase tracking-wider">Weekly summary</div>
+          <div class="rounded-2xl bg-[#0f172a] border border-slate-800/90 p-4 space-y-3">
+            <div id="sum-7d-headline" class="text-sm font-bold text-white leading-snug">For the past 7 days, your daily average step count is 0 steps.</div>
+            <div>
+              <div class="text-[11px] text-slate-400 font-semibold">Average</div>
+              <div class="text-xl font-mono font-black text-white"><span id="sum-7d-avg-val">0</span> <span class="text-xs font-semibold text-slate-400">steps</span></div>
+            </div>
+            <div class="relative h-[135px]">
+              <canvas id="sum-7d-bar-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[#0f172a] border border-slate-800/90 p-4 space-y-3">
+            <div id="sum-week-headline" class="text-sm font-bold text-white leading-snug">Your daily average Steps this week is compared with last week.</div>
+            <div class="space-y-2.5">
+              <div>
+                <div class="text-sm font-mono font-black text-white"><span id="sum-this-week-val">0</span> <span class="text-[11px] font-semibold text-slate-400">steps/day</span></div>
+                <div class="mt-1 h-6 rounded-md bg-slate-800/70 overflow-hidden flex items-center">
+                  <div id="sum-this-week-bar" class="h-full bg-sky-500 rounded-md flex items-center px-2.5 text-[11px] font-bold text-white whitespace-nowrap transition-all duration-300" style="width: 30%">This week</div>
+                </div>
+              </div>
+              <div>
+                <div class="text-sm font-mono font-black text-white"><span id="sum-last-week-val">0</span> <span class="text-[11px] font-semibold text-slate-400">steps/day</span></div>
+                <div class="mt-1 h-6 rounded-md bg-slate-800/70 overflow-hidden flex items-center">
+                  <div id="sum-last-week-bar" class="h-full bg-slate-600 rounded-md flex items-center px-2.5 text-[11px] font-bold text-slate-100 whitespace-nowrap transition-all duration-300" style="width: 30%">Last week</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly summary -->
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold text-slate-400 px-1 uppercase tracking-wider">Monthly summary</div>
+          <div class="rounded-2xl bg-[#0f172a] border border-slate-800/90 p-4 space-y-3">
+            <div id="sum-month-headline" class="text-sm font-bold text-white leading-snug">Your daily average Steps this month is compared with last month.</div>
+            <div class="space-y-2.5">
+              <div>
+                <div class="text-sm font-mono font-black text-white"><span id="sum-this-month-val">0</span> <span class="text-[11px] font-semibold text-slate-400">steps/day</span></div>
+                <div class="mt-1 h-6 rounded-md bg-slate-800/70 overflow-hidden flex items-center">
+                  <div id="sum-this-month-bar" class="h-full bg-sky-500 rounded-md flex items-center px-2.5 text-[11px] font-bold text-white whitespace-nowrap transition-all duration-300" style="width: 30%">This month</div>
+                </div>
+              </div>
+              <div>
+                <div class="text-sm font-mono font-black text-white"><span id="sum-last-month-val">0</span> <span class="text-[11px] font-semibold text-slate-400">steps/day</span></div>
+                <div class="mt-1 h-6 rounded-md bg-slate-800/70 overflow-hidden flex items-center">
+                  <div id="sum-last-month-bar" class="h-full bg-slate-600 rounded-md flex items-center px-2.5 text-[11px] font-bold text-slate-100 whitespace-nowrap transition-all duration-300" style="width: 30%">Last month</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Annual summary -->
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold text-slate-400 px-1 uppercase tracking-wider">Annual summary</div>
+          <div class="rounded-2xl bg-[#0f172a] border border-slate-800/90 p-4 space-y-3">
+            <div id="sum-year-headline" class="text-sm font-bold text-white leading-snug">So far this year, your average daily Steps is compared with last year.</div>
+            <div class="space-y-2.5">
+              <div>
+                <div class="text-sm font-mono font-black text-white"><span id="sum-this-year-val">0</span> <span class="text-[11px] font-semibold text-slate-400">steps/day</span></div>
+                <div class="mt-1 h-6 rounded-md bg-slate-800/70 overflow-hidden flex items-center">
+                  <div id="sum-this-year-bar" class="h-full bg-sky-500 rounded-md flex items-center px-2.5 text-[11px] font-bold text-white whitespace-nowrap transition-all duration-300" style="width: 30%">This year</div>
+                </div>
+              </div>
+              <div>
+                <div class="text-sm font-mono font-black text-white"><span id="sum-last-year-val">0</span> <span class="text-[11px] font-semibold text-slate-400">steps/day</span></div>
+                <div class="mt-1 h-6 rounded-md bg-slate-800/70 overflow-hidden flex items-center">
+                  <div id="sum-last-year-bar" class="h-full bg-slate-600 rounded-md flex items-center px-2.5 text-[11px] font-bold text-slate-100 whitespace-nowrap transition-all duration-300" style="width: 30%">Last year</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STEP GOAL EDIT DIALOG ==================== -->
+  <div id="modal-step-goal" class="hidden fixed inset-0 z-[85] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#0d1426] border border-cyan-500/30 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-white">Daily Step Goal</h3>
+        <button id="btn-step-goal-close" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-2">
+        <input id="input-step-goal" type="number" min="1000" max="50000" step="500" class="w-full rounded-xl bg-slate-950 border border-cyan-500/35 px-4 py-3 text-xl font-mono font-black text-white text-center focus:outline-none focus:border-cyan-400" />
+        <div class="grid grid-cols-5 gap-1.5">
+          <button type="button" data-goal-preset="5000" class="step-goal-preset py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-400 text-[11px] font-bold text-slate-300">5k</button>
+          <button type="button" data-goal-preset="8000" class="step-goal-preset py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-400 text-[11px] font-bold text-slate-300">8k</button>
+          <button type="button" data-goal-preset="10000" class="step-goal-preset py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-400 text-[11px] font-bold text-slate-300">10k</button>
+          <button type="button" data-goal-preset="12000" class="step-goal-preset py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-400 text-[11px] font-bold text-slate-300">12k</button>
+          <button type="button" data-goal-preset="15000" class="step-goal-preset py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-400 text-[11px] font-bold text-slate-300">15k</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 pt-1">
+        <button id="btn-step-goal-cancel" type="button" class="flex-1 py-2.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">Cancel</button>
+        <button id="btn-step-goal-save" type="button" class="flex-1 py-2.5 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs">Save Goal</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
 
       const STORAGE_KEY = 'solo_leveling_system_os_v1';
 
-      // === LIVE MONETIZATION CONFIG (Plug in your real links/IDs before launch) ===
-      const BILLING_CONFIG = {
-        mode: 'demo', // Change to 'live_checkout' after adding your Razorpay/Stripe/Play link
-        checkoutUrls: {
-          monthly: '',  // e.g. 'https://rzp.io/l/ascend-monthly'
-          yearly: '',   // e.g. 'https://rzp.io/l/ascend-yearly'
-          lifetime: ''  // e.g. 'https://rzp.io/l/ascend-lifetime'
-        },
-        freeMaxQuests: 9999,
-        cloudAiEndpoint: 'https://ascend-ai.influza06.workers.dev', // Connected Cloudflare Gemini API proxy
-        offlineModelLabel: 'On-Device Tactical Engine (Gemma / MediaPipe Ready)'
+      // === ASCEND AI CONFIG (100% Free — No Subscriptions) ===
+      const AI_CONFIG = {
+        cloudAiEndpoint: 'https://ascend-ai.influza06.workers.dev',
+        offlineModelLabel: 'On-Device Tactical Engine'
       };
 
       const RANK_REWARDS = {
@@ -2127,11 +2644,10 @@
           dailySteps: 0,
           lastSyncedSteps: 0,
           stepGoal: 8000,
+          stepHistory: {},
           totalTrackedKm: 0,
           trackingLogs: [],
           activeSession: null,
-          isPro: true,
-          proPlan: 'personal',
           theme: 'cyan',
           bestStreak: 0,
           bodyLogs: [],
@@ -2177,12 +2693,13 @@
             { id: 'r5', time: '22:00', title: 'Review Quests & Prep Tomorrow', done: false }
           ],
           shopItems: [
-            { id: 's1', name: '2x XP Mana Scroll', desc: 'Doubles XP earned on your next completed quest.', cost: 75, type: 'xp_boost' },
-            { id: 's2', name: 'Streak Freeze Potion', desc: 'Automatically protects your streak if you miss a day.', cost: 120, type: 'streak_freeze' },
-            { id: 's3', name: '30-Min Guilt-Free Gaming / Anime', desc: 'Enjoy 30 minutes of pure entertainment.', cost: 60, type: 'reward' },
-            { id: 's4', name: 'Cheat Snack / Treat', desc: 'Unlock a favorite snack or drink guilt-free.', cost: 90, type: 'reward' },
-            { id: 's5', name: 'Movie Night Pass', desc: 'Full movie night after finishing your grind.', cost: 180, type: 'reward' }
+            { id: 's1', name: '2x XP Mana Scroll', desc: 'Doubles XP earned on your next completed quest.', cost: 75, type: 'xp_boost', weeklyLimit: 3 },
+            { id: 's2', name: 'Streak Freeze Potion', desc: 'Automatically protects your streak if you miss a day.', cost: 120, type: 'streak_freeze', weeklyLimit: 2 },
+            { id: 's3', name: '30-Min Guilt-Free Gaming / Anime', desc: 'Enjoy 30 minutes of pure entertainment.', cost: 60, type: 'reward', weeklyLimit: 5 },
+            { id: 's4', name: 'Cheat Snack / Treat', desc: 'Unlock a favorite snack or drink guilt-free.', cost: 90, type: 'reward', weeklyLimit: 3 },
+            { id: 's5', name: 'Movie Night Pass', desc: 'Full movie night after finishing your grind.', cost: 180, type: 'reward', weeklyLimit: 2 }
           ],
+          shopWeeklyPurchases: { weekKey: '', counts: {} },
           inventory: [],
           focusLogs: [],
           history: [
@@ -2197,21 +2714,36 @@
           if (!raw) return createDefaultState();
           const parsed = JSON.parse(raw);
           const def = createDefaultState();
-          return Object.assign(def, parsed, {
-            isPro: true,
-            proPlan: 'personal',
+          const merged = Object.assign(def, parsed, {
             stats: Object.assign(def.stats, parsed.stats || {})
           });
+          delete merged.isPro;
+          delete merged.proPlan;
+          return merged;
         } catch (e) {
           return createDefaultState();
         }
       }
 
+      let lastStorageWarnAt = 0;
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
-          // Storage disabled in sandbox; keep in-memory
+          const now = Date.now();
+          if (now - lastStorageWarnAt > 8000) {
+            lastStorageWarnAt = now;
+            const isQuota = e && (e.name === 'QuotaExceededError' || e.code === 22 || /quota/i.test(String(e.message || '')));
+            if (typeof showToast === 'function') {
+              showToast(
+                isQuota ? '[ STORAGE FULL ]' : '[ SAVE WARNING ]',
+                isQuota
+                  ? 'Device storage limit reached. Export a JSON backup or delete older progress photos.'
+                  : 'Changes kept in memory only — local storage is unavailable.',
+                'crimson'
+              );
+            }
+          }
         }
       }
 
@@ -2434,9 +2966,12 @@
           if (typeof window.confetti === 'function') {
             window.confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 }, colors: ['#00e5ff', '#2563eb', '#a855f7'] });
           }
-          document.getElementById('lvlup-detail').textContent = `You ascended to Level ${state.level}!`;
-          document.getElementById('lvlup-rank-note').textContent =
-            newRank !== oldRank ? `RANK PROMOTION: ${oldRank} → ${newRank}!` : `Current Rank: ${newRank}`;
+          const lvlDetailEl = document.getElementById('lvlup-detail');
+          if (lvlDetailEl) lvlDetailEl.textContent = `You ascended to Level ${state.level}!`;
+          const lvlRankEl = document.getElementById('lvlup-rank-note');
+          if (lvlRankEl) {
+            lvlRankEl.textContent = newRank !== oldRank ? `RANK PROMOTION: ${oldRank} → ${newRank}!` : `Current Rank: ${newRank}`;
+          }
           openModal('modal-level-up');
         } else if (reason) {
           playTone('complete');
@@ -2458,10 +2993,7 @@
             showToast('[ NEW DAY: STREAK EXTENDED ]', `All mandatory quests cleared! Streak is now ${state.streak} days.`, 'emerald');
           }
         } else if (mandatory.length > 0) {
-          if (state.isPro) {
-            state.penaltyActive = false;
-            showToast('[ PRO STREAK SHIELD ]', 'Ascend Pro automatically protected your streak and blocked Penalty Zone!', 'gold');
-          } else if (state.streakFreezeCount > 0) {
+          if (state.streakFreezeCount > 0) {
             state.streakFreezeCount -= 1;
             state.penaltyActive = false;
             showToast('[ STREAK FREEZE ACTIVATED ]', 'Your Streak Freeze Potion saved your streak and blocked the Penalty Zone!', 'cyan');
@@ -2479,8 +3011,10 @@
           q.completed = false;
         });
         state.routine.forEach(r => { r.done = false; });
+        if (typeof finalizeStepDayForRollover === 'function') finalizeStepDayForRollover(state.lastActiveDate, newDateStr);
         state.dailySteps = 0;
         state.waterGlasses = 0;
+        state.waterRewardLog = [];
         state.sleepLoggedToday = false;
         state.lastSyncedSteps = 0;
         state.routine.forEach(r => { r.lastReward = null; });
@@ -2535,12 +3069,10 @@
         }
         document.body.classList.toggle('compact-mode', !!state.compactMode);
         document.body.classList.remove('theme-violet', 'theme-crimson', 'theme-emerald', 'theme-custom');
-        if (state.isPro && state.theme && state.theme !== 'cyan') {
+        if (state.theme && state.theme !== 'cyan') {
           document.body.classList.add(`theme-${state.theme}`);
         }
         if (typeof applyCustomThemeVars === 'function') applyCustomThemeVars();
-        const proLbl = document.getElementById('hdr-pro-label');
-        if (proLbl) proLbl.textContent = state.isPro ? 'PRO ✓' : 'PRO';
         const cfgSoundBtn = document.getElementById('btn-cfg-sound');
         if (cfgSoundBtn) {
           cfgSoundBtn.textContent = state.soundEnabled ? 'ON' : 'OFF';
@@ -2810,22 +3342,45 @@
           });
         }
 
-        // 7-Day XP Bar Chart
+        // 7-Day XP Chart (Bar / Line Graph toggle)
+        const xpView = state.xpChartView === 'line' ? 'line' : 'bar';
+        document.querySelectorAll('.xp-view-btn').forEach(btn => {
+          const active = btn.dataset.xpView === xpView;
+          btn.className = active
+            ? 'xp-view-btn px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/50'
+            : 'xp-view-btn px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-white border border-transparent';
+        });
         const xpCanvas = document.getElementById('xp-history-chart');
-        if (xpCanvas) {
+        if (xpCanvas && window.Chart) {
           if (xpChartInstance) xpChartInstance.destroy();
           const recent = state.history.slice(-7);
+          const isLine = xpView === 'line';
+          const ctx = xpCanvas.getContext('2d');
+          let lineFill = 'rgba(0, 229, 255, 0.18)';
+          if (isLine && ctx) {
+            const grad = ctx.createLinearGradient(0, 0, 0, 220);
+            grad.addColorStop(0, 'rgba(0, 229, 255, 0.36)');
+            grad.addColorStop(1, 'rgba(0, 229, 255, 0.02)');
+            lineFill = grad;
+          }
           xpChartInstance = new window.Chart(xpCanvas, {
-            type: 'bar',
+            type: isLine ? 'line' : 'bar',
             data: {
               labels: recent.map(h => h.date.slice(5)),
               datasets: [{
                 label: 'XP Earned',
                 data: recent.map(h => h.xp),
-                backgroundColor: 'rgba(0, 229, 255, 0.65)',
+                backgroundColor: isLine ? lineFill : 'rgba(0, 229, 255, 0.65)',
                 borderColor: '#00e5ff',
-                borderWidth: 1,
-                borderRadius: 6
+                borderWidth: isLine ? 2.5 : 1,
+                borderRadius: isLine ? 0 : 6,
+                fill: isLine,
+                tension: isLine ? 0.35 : 0,
+                pointRadius: isLine ? 4 : 0,
+                pointHoverRadius: isLine ? 6 : 0,
+                pointBackgroundColor: '#00e5ff',
+                pointBorderColor: '#050814',
+                pointBorderWidth: 1.5
               }]
             },
             options: {
@@ -2840,6 +3395,15 @@
           });
         }
       }
+
+      document.querySelectorAll('.xp-view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.xpChartView = btn.dataset.xpView === 'line' ? 'line' : 'bar';
+          saveState();
+          renderCharts();
+          playTone('click');
+        });
+      });
 
       function renderShop() {
         document.getElementById('shop-gold-balance').textContent = state.gold;
@@ -2863,28 +3427,85 @@
           `).join('');
         }
 
-        // Shop Items
+        // Shop Items (with Quantity selector & Weekly Limit tracking)
+        ensureShopWeeklyState();
         const shopEl = document.getElementById('shop-items-grid');
         shopEl.innerHTML = state.shopItems.map(item => {
-          const canAfford = state.gold >= item.cost;
+          const limit = getItemWeeklyLimit(item);
+          const bought = getItemWeeklyBought(item.id);
+          const remaining = Math.max(0, limit - bought);
+          const soldOut = remaining <= 0;
+          const rawQty = parseInt(shopQtySelection[item.id] || 1, 10) || 1;
+          const qty = soldOut ? 1 : Math.min(remaining, Math.max(1, rawQty));
+          shopQtySelection[item.id] = qty;
+          const totalCost = item.cost * qty;
+          const canAfford = !soldOut && state.gold >= totalCost;
+          const showWeeklyBadge = bought > 0;
           return `
-            <div class="p-4 rounded-xl bg-slate-950/75 border border-cyan-500/25 flex flex-col justify-between gap-3">
+            <div class="p-4 rounded-xl bg-slate-950/75 border ${soldOut ? 'border-rose-500/40' : 'border-cyan-500/25'} flex flex-col justify-between gap-3">
               <div>
                 <div class="flex items-start justify-between gap-2">
-                  <div class="text-sm font-bold text-white">${escHtml(item.name)}</div>
-                  <span class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold shrink-0">${item.cost} G</span>
+                  <div class="text-sm font-bold text-white min-w-0">${escHtml(item.name)}</div>
+                  <span class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold shrink-0 whitespace-nowrap">${item.cost} G</span>
                 </div>
                 <p class="text-xs text-slate-400 mt-1">${escHtml(item.desc)}</p>
+                ${showWeeklyBadge ? `
+                  <div class="mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${soldOut ? 'bg-rose-500/15 border border-rose-400/40 text-rose-300' : 'bg-cyan-500/10 border border-cyan-400/35 text-cyan-300'}">
+                    <span>${soldOut ? `Weekly Limit Reached (${bought}/${limit})` : `Weekly: ${bought} / ${limit}`}</span>
+                  </div>
+                ` : ''}
               </div>
               <div class="flex items-center gap-2">
-                <button data-action="buy-item" data-id="${escHtml(item.id)}" type="button" ${canAfford ? '' : 'disabled'} class="flex-1 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider ${canAfford ? 'btn-system' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
-                  ${canAfford ? 'Purchase' : 'Need More Gold'}
+                ${!soldOut ? `
+                  <div class="flex items-center rounded-xl bg-slate-900 border border-slate-700/80 overflow-hidden shrink-0">
+                    <button data-action="shop-qty-dec" data-id="${escHtml(item.id)}" type="button" ${qty <= 1 ? 'disabled' : ''} class="px-2.5 py-2 text-xs font-black ${qty <= 1 ? 'text-slate-600 cursor-not-allowed' : 'text-slate-200 hover:bg-slate-800'}" aria-label="Decrease quantity">−</button>
+                    <span class="px-2 text-xs font-extrabold text-white tabular-nums min-w-[24px] text-center">${qty}</span>
+                    <button data-action="shop-qty-inc" data-id="${escHtml(item.id)}" type="button" ${qty >= remaining ? 'disabled' : ''} class="px-2.5 py-2 text-xs font-black ${qty >= remaining ? 'text-slate-600 cursor-not-allowed' : 'text-cyan-300 hover:bg-slate-800'}" aria-label="Increase quantity">+</button>
+                  </div>
+                ` : ''}
+                <button data-action="buy-item" data-id="${escHtml(item.id)}" type="button" ${canAfford ? '' : 'disabled'} class="flex-1 min-w-0 py-2 px-2 rounded-xl text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap ${canAfford ? 'btn-system' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                  ${soldOut ? 'Weekly Limit Hit' : (canAfford ? `Buy${qty > 1 ? ` ${qty}` : ''} · ${totalCost} G` : `Need ${totalCost} G`)}
                 </button>
-                ${item.custom ? `<button data-action="delete-shop-item" data-id="${escHtml(item.id)}" type="button" class="p-2 rounded-xl bg-slate-900 text-slate-500 hover:text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                ${item.custom ? `<button data-action="delete-shop-item" data-id="${escHtml(item.id)}" type="button" class="p-2 rounded-xl bg-slate-900 text-slate-500 hover:text-rose-400 shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
               </div>
             </div>
           `;
         }).join('');
+      }
+
+      const shopQtySelection = {};
+
+      function getCurrentWeekKey() {
+        const d = new Date();
+        const utc = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        const dayNum = utc.getUTCDay() || 7;
+        utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+        const weekNo = Math.ceil((((utc - yearStart) / 86400000) + 1) / 7);
+        return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+      }
+
+      function ensureShopWeeklyState() {
+        const wk = getCurrentWeekKey();
+        if (!state.shopWeeklyPurchases || state.shopWeeklyPurchases.weekKey !== wk) {
+          state.shopWeeklyPurchases = { weekKey: wk, counts: {} };
+        }
+        if (!state.shopWeeklyPurchases.counts || typeof state.shopWeeklyPurchases.counts !== 'object') {
+          state.shopWeeklyPurchases.counts = {};
+        }
+      }
+
+      function getItemWeeklyLimit(item) {
+        if (item && Number.isFinite(Number(item.weeklyLimit)) && Number(item.weeklyLimit) > 0) {
+          return Math.round(Number(item.weeklyLimit));
+        }
+        const defaults = { s1: 3, s2: 2, s3: 5, s4: 3, s5: 2 };
+        return (item && defaults[item.id]) || 5;
+      }
+
+      function getItemWeeklyBought(itemId) {
+        ensureShopWeeklyState();
+        return Math.max(0, parseInt(state.shopWeeklyPurchases.counts[itemId] || 0, 10) || 0);
       }
 
       function renderSettings() {
@@ -2919,10 +3540,11 @@
           renderBossBattle();
           renderQuests();
           if (typeof renderPrRecords === 'function') renderPrRecords();
-        } else if (tab === 'track') {
+        } else if (tab === 'tracker' || tab === 'track') {
           renderTracker();
-        } else if (tab === 'focus') {
           renderWaterAndSleep();
+          if (typeof renderWeightCard === 'function') renderWeightCard();
+        } else if (tab === 'focus') {
           renderFocusAndRoutine();
         } else if (tab === 'status') {
           renderStatus();
@@ -2992,13 +3614,37 @@
 
         if (action === 'dec-quest') {
           const amt = Number(btn.dataset.amount) || 1;
-          q.current = Math.max(0, Number((q.current - amt).toFixed(2)));
+          const prevVal = Number(q.current) || 0;
+          q.current = Math.max(0, Number((prevVal - amt).toFixed(2)));
+          const delta = Math.max(0, prevVal - q.current);
+          if (isHydrationQuest(q) && delta > 0) {
+            const trackedBefore = Math.min(TRACK_WATER_MAX, Math.round(prevVal));
+            const trackedAfter = Math.min(TRACK_WATER_MAX, Math.round(q.current));
+            const sub = Math.max(0, trackedBefore - trackedAfter);
+            if (sub > 0) {
+              const targetWater = Math.max(0, (state.waterGlasses || 0) - sub);
+              syncWaterGlassesAndRewards(targetWater, true);
+            }
+          }
+          if (isWalkingQuest(q) && delta > 0) {
+            const subSteps = Math.round(delta);
+            const prevSteps = Math.max(0, Number(state.dailySteps) || 0);
+            state.dailySteps = Math.max(0, prevSteps - subSteps);
+            recordStepsDelta(state.dailySteps - prevSteps);
+          }
           playTone('click');
           saveState();
           renderAll();
         } else if (action === 'inc-quest') {
           const amt = Number(btn.dataset.amount) || 1;
-          q.current = Math.min(q.target, q.current + amt);
+          const prevVal = Number(q.current) || 0;
+          q.current = Math.min(q.target, prevVal + amt);
+          if (isHydrationQuest(q)) {
+            const willComplete = q.current >= q.target && !q.completed;
+            const desiredWater = Math.max(state.waterGlasses || 0, Math.min(TRACK_WATER_MAX, Math.round(q.current)));
+            syncWaterGlassesAndRewards(desiredWater, !willComplete);
+          }
+          if (isWalkingQuest(q)) syncStepsFromWalkingQuest(q, false);
           if (q.current >= q.target && !q.completed) {
             completeQuestObj(q);
           } else {
@@ -3016,11 +3662,26 @@
           }
         } else if (action === 'undo-quest') {
           let reverted = { xp: 0, gold: 0 };
+          const prevVal = Math.max(0, Number(q.current) || 0);
           if (q.completed) {
             reverted = revertQuestReward(q);
           }
           q.completed = false;
           q.current = 0;
+          // Preserve any extra progress in TRACK beyond the undone quest's own amount & revert its TRACK rewards
+          if (isHydrationQuest(q) && prevVal > 0) {
+            const sub = Math.min(TRACK_WATER_MAX, Math.round(prevVal));
+            const targetWater = Math.max(0, (state.waterGlasses || 0) - sub);
+            const res = syncWaterGlassesAndRewards(targetWater, false);
+            reverted.xp += res.reverted.xp;
+            reverted.gold += res.reverted.gold;
+          }
+          if (isWalkingQuest(q) && prevVal > 0) {
+            const subSteps = Math.round(prevVal);
+            const prevSteps = Math.max(0, Number(state.dailySteps) || 0);
+            state.dailySteps = Math.max(0, prevSteps - subSteps);
+            recordStepsDelta(state.dailySteps - prevSteps);
+          }
           saveState();
           renderAll();
           showToast('[ QUEST UNDONE ]', `Reset "${q.title}" (-${reverted.xp} XP, -${reverted.gold} Gold).`, 'cyan');
@@ -3066,11 +3727,15 @@
         const finalAmt = Math.max(q.target, Number(actualAmount || q.current || q.target));
         q.completed = true;
         q.current = finalAmt;
+        const waterSyncRes = isHydrationQuest(q) ? syncHydrationFromQuest(q) : null;
+        if (isWalkingQuest(q)) syncStepsFromWalkingQuest(q, false);
         state.totalQuestsCleared += 1;
         const hist = ensureTodayHistory();
         hist.cleared += 1;
         const rew = computeQuestRewardWithExtra(q, finalAmt);
-        const label = rew.extraCoins > 0 ? `Cleared "${q.title}" (+${rew.extraCoins} Extra Coins!)` : `Cleared "${q.title}"`;
+        const extraLabel = rew.extraCoins > 0 ? ` (+${rew.extraCoins} Extra Coins!)` : '';
+        const waterLabel = waterSyncRes && waterSyncRes.added > 0 ? ` + Track ${waterSyncRes.added}g (+${waterSyncRes.addedXp} XP, +${waterSyncRes.addedGold}G)` : '';
+        const label = `Cleared "${q.title}"${extraLabel}${waterLabel}`;
         q.lastReward = awardRewards(rew.xp, rew.gold, q.stat, label);
         spawnCelebrationBurst('#10b981', 16);
         saveState();
@@ -3135,11 +3800,6 @@
 
       // Add Quest Modal
       document.getElementById('btn-open-add-quest').addEventListener('click', () => {
-        if (!state.isPro && state.quests.length >= BILLING_CONFIG.freeMaxQuests) {
-          showToast('[ FREE LIMIT REACHED ]', `Free plan supports ${BILLING_CONFIG.freeMaxQuests} daily quests. Upgrade to Pro for unlimited!`, 'gold');
-          openModal('modal-pro');
-          return;
-        }
         selectedExerciseEnv = (state.profile && state.profile.workoutType === 'gym') ? 'gym' : 'home';
         syncNqEnvButtons();
         populateExerciseSelect();
@@ -3419,7 +4079,7 @@
         const mandatory = document.getElementById('nq-mandatory').checked;
         const scaled = getScaledExerciseReward(ex, target);
 
-        state.quests.push({
+        const newQ = {
           id: 'q_' + Date.now(),
           title,
           current: 0,
@@ -3432,7 +4092,16 @@
           baseXp: scaled.baseXp,
           baseGold: scaled.baseGold,
           difficulty: ex.diff
-        });
+        };
+        if (isHydrationQuest(newQ) && (state.waterGlasses || 0) > 0) {
+          newQ.current = Math.min(target, Math.round(state.waterGlasses || 0));
+        } else if (isWalkingQuest(newQ) && (state.dailySteps || 0) > 0) {
+          newQ.current = Math.min(target, Math.round(state.dailySteps || 0));
+        }
+        state.quests.push(newQ);
+        if (newQ.current >= newQ.target && !newQ.completed) {
+          completeQuestObj(newQ, newQ.target);
+        }
         saveState();
         renderAll();
         syncNewQuestFromExercise();
@@ -3495,17 +4164,51 @@
       });
 
       // ================= FOCUS TIMER & ROUTINE =================
+      const FOCUS_RING_CIRC = 2 * Math.PI * 108;
+
+      function isFocusRestMode() {
+        return focusMode === 'rest60' || focusMode === 'rest90' || focusMode === 'break';
+      }
+
+      function getFocusRewards(secs) {
+        if (isFocusRestMode()) {
+          return { xp: 10, gold: 5 };
+        }
+        const mins = Math.max(1, Math.round(secs / 60));
+        return {
+          xp: Math.round(mins * 1.4),
+          gold: Math.round(mins * 0.8)
+        };
+      }
+
       function updateFocusDisplay() {
-        const m = String(Math.floor(focusRemainingSec / 60)).padStart(2, '0');
-        const s = String(focusRemainingSec % 60).padStart(2, '0');
-        document.getElementById('focus-clock').textContent = `${m}:${s}`;
-        const mins = Math.max(1, Math.round(focusDurationSec / 60));
-        const xpPrev = focusMode === 'break' ? 15 : Math.round(mins * 2.4);
-        const goldPrev = focusMode === 'break' ? 5 : Math.round(mins * 1.2);
-        document.getElementById('focus-reward-preview').textContent =
-          focusMode === 'break'
-            ? `Recovery Bonus: +${xpPrev} VIT XP & +${goldPrev} Gold`
-            : `Completion Reward: +${xpPrev} INT XP & +${goldPrev} Gold`;
+        const safeRem = Math.max(0, focusRemainingSec);
+        const m = String(Math.floor(safeRem / 60)).padStart(2, '0');
+        const s = String(safeRem % 60).padStart(2, '0');
+        const clockEl = document.getElementById('focus-clock');
+        if (clockEl) clockEl.textContent = `${m}:${s}`;
+
+        const labelEl = document.getElementById('focus-mode-label');
+        if (labelEl) {
+          labelEl.textContent = isFocusRestMode() ? 'REST' : (focusMode === 'deep' ? 'DEEP FOCUS' : 'FOCUS');
+        }
+
+        const rw = getFocusRewards(focusDurationSec);
+        const prevEl = document.getElementById('focus-reward-preview');
+        if (prevEl) {
+          prevEl.textContent = isFocusRestMode()
+            ? `+${rw.xp} XP • +${rw.gold} Gold • Recovery`
+            : `+${rw.xp} XP • +${rw.gold} Gold • +Boss DMG`;
+        }
+
+        // Anticlockwise depleting ring: offset moves 0 -> -FOCUS_RING_CIRC as time decreases
+        const ringEl = document.getElementById('focus-ring-progress');
+        if (ringEl) {
+          const total = Math.max(1, focusDurationSec);
+          const progress = Math.max(0, Math.min(1, safeRem / total));
+          ringEl.style.strokeDasharray = String(FOCUS_RING_CIRC);
+          ringEl.style.strokeDashoffset = String(-FOCUS_RING_CIRC * (1 - progress));
+        }
       }
 
       function stopFocusTimer() {
@@ -3514,19 +4217,22 @@
           clearInterval(focusInterval);
           focusInterval = null;
         }
-        document.getElementById('btn-focus-start').classList.remove('hidden');
-        document.getElementById('btn-focus-pause').classList.add('hidden');
-        document.getElementById('focus-status-pill').textContent = 'STANDBY';
+        document.getElementById('btn-focus-start')?.classList.remove('hidden');
+        document.getElementById('btn-focus-pause')?.classList.add('hidden');
+        const pill = document.getElementById('focus-status-pill');
+        if (pill) pill.textContent = 'STANDBY';
       }
 
       function completeFocusSession() {
         stopFocusTimer();
+        const isRest = isFocusRestMode();
         const mins = Math.max(1, Math.round(focusDurationSec / 60));
-        const task = document.getElementById('focus-task-input').value.trim() || (focusMode === 'break' ? 'Recovery Break' : 'Deep Focus Dungeon');
-        const xpGain = focusMode === 'break' ? 15 : Math.round(mins * 2.4);
-        const goldGain = focusMode === 'break' ? 5 : Math.round(mins * 1.2);
+        const task = document.getElementById('focus-task-input').value.trim() || (isRest ? 'Recovery Rest' : (focusMode === 'deep' ? 'Deep Focus Dungeon' : 'Focus Dungeon'));
+        const rw = getFocusRewards(focusDurationSec);
+        const xpGain = rw.xp;
+        const goldGain = rw.gold;
 
-        if (focusMode !== 'break') {
+        if (!isRest) {
           state.totalFocusMinutes += mins;
           // Auto-increment Deep Focus daily quest if present
           const focusQuest = state.quests.find(q => !q.completed && q.stat === 'INT' && q.unit.toLowerCase().includes('min'));
@@ -3544,7 +4250,7 @@
 
         focusRemainingSec = focusDurationSec;
         updateFocusDisplay();
-        awardRewards(xpGain, goldGain, focusMode === 'break' ? 'VIT' : 'INT', `Focus Gate Cleared (${mins}m)`);
+        awardRewards(xpGain, goldGain, isRest ? 'VIT' : 'INT', isRest ? `Rest Complete` : `Focus Gate Cleared (${mins}m)`);
         renderAll();
       }
 
@@ -3552,26 +4258,41 @@
         btn.addEventListener('click', () => {
           stopFocusTimer();
           focusMode = btn.dataset.fmode;
-          const mins = focusMode === 'focus' ? 25 : focusMode === 'deep' ? 50 : 5;
-          focusDurationSec = mins * 60;
-          focusRemainingSec = focusDurationSec;
-          document.getElementById('focus-custom-min').value = mins;
+          const secs = parseInt(btn.dataset.seconds, 10) || (focusMode === 'deep' ? 2700 : 1500);
+          focusDurationSec = secs;
+          focusRemainingSec = secs;
           document.querySelectorAll('.fmode-btn').forEach(b => {
             const active = b.dataset.fmode === focusMode;
             b.className = active
-              ? 'fmode-btn py-2 rounded-xl text-xs font-bold border border-cyan-400/60 bg-cyan-500/20 text-cyan-200'
-              : 'fmode-btn py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900/80 text-slate-400 hover:text-white';
+              ? 'fmode-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold border border-cyan-400/80 bg-cyan-500/15 text-cyan-300 whitespace-nowrap'
+              : 'fmode-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:text-white whitespace-nowrap';
           });
           updateFocusDisplay();
           playTone('click');
         });
       });
 
-      document.getElementById('btn-set-custom-min').addEventListener('click', () => {
-        stopFocusTimer();
-        const mins = Math.min(180, Math.max(1, parseInt(document.getElementById('focus-custom-min').value, 10) || 25));
-        focusDurationSec = mins * 60;
-        focusRemainingSec = focusDurationSec;
+      document.getElementById('btn-focus-minus-1m')?.addEventListener('click', () => {
+        const minSec = 60;
+        if (focusRunning) {
+          focusRemainingSec = Math.max(10, focusRemainingSec - 60);
+        } else {
+          focusDurationSec = Math.max(minSec, focusDurationSec - 60);
+          focusRemainingSec = focusDurationSec;
+        }
+        updateFocusDisplay();
+        playTone('click');
+      });
+
+      document.getElementById('btn-focus-plus-1m')?.addEventListener('click', () => {
+        const maxSec = 180 * 60;
+        if (focusRunning) {
+          focusRemainingSec = Math.min(maxSec, focusRemainingSec + 60);
+          if (focusRemainingSec > focusDurationSec) focusDurationSec = focusRemainingSec;
+        } else {
+          focusDurationSec = Math.min(maxSec, focusDurationSec + 60);
+          focusRemainingSec = focusDurationSec;
+        }
         updateFocusDisplay();
         playTone('click');
       });
@@ -3690,20 +4411,54 @@
         const btn = e.target.closest('button[data-action]');
         if (!btn) return;
         const id = btn.dataset.id;
-        if (btn.dataset.action === 'buy-item') {
+        if (btn.dataset.action === 'shop-qty-dec') {
+          const cur = parseInt(shopQtySelection[id] || 1, 10) || 1;
+          shopQtySelection[id] = Math.max(1, cur - 1);
+          playTone('click');
+          renderShop();
+          if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+        } else if (btn.dataset.action === 'shop-qty-inc') {
           const item = state.shopItems.find(i => i.id === id);
-          if (!item || state.gold < item.cost) return;
-          state.gold -= item.cost;
-          state.inventory.push({
-            uid: 'inv_' + Date.now() + '_' + Math.floor(Math.random() * 999),
-            name: item.name,
-            desc: item.desc,
-            type: item.type
-          });
+          if (!item) return;
+          const remaining = Math.max(0, getItemWeeklyLimit(item) - getItemWeeklyBought(id));
+          const cur = parseInt(shopQtySelection[id] || 1, 10) || 1;
+          shopQtySelection[id] = Math.min(Math.max(1, remaining), cur + 1);
+          playTone('click');
+          renderShop();
+          if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+        } else if (btn.dataset.action === 'buy-item') {
+          const item = state.shopItems.find(i => i.id === id);
+          if (!item) return;
+          ensureShopWeeklyState();
+          const limit = getItemWeeklyLimit(item);
+          const bought = getItemWeeklyBought(id);
+          const remaining = Math.max(0, limit - bought);
+          if (remaining <= 0) {
+            showToast('[ WEEKLY LIMIT REACHED ]', `"${item.name}" is capped at ${limit}/week. Resets Monday.`, 'crimson');
+            return;
+          }
+          const qty = Math.min(remaining, Math.max(1, parseInt(shopQtySelection[id] || 1, 10) || 1));
+          const totalCost = item.cost * qty;
+          if (state.gold < totalCost) {
+            showToast('[ INSUFFICIENT GOLD ]', `Need ${totalCost} Gold for ${qty}× "${item.name}".`, 'gold');
+            return;
+          }
+          state.gold -= totalCost;
+          state.shopWeeklyPurchases.counts[id] = bought + qty;
+          for (let k = 0; k < qty; k++) {
+            state.inventory.push({
+              uid: 'inv_' + Date.now() + '_' + k + '_' + Math.floor(Math.random() * 999),
+              name: item.name,
+              desc: item.desc,
+              type: item.type
+            });
+          }
+          shopQtySelection[id] = 1;
           playTone('complete');
           saveState();
           renderAll();
-          showToast('[ ITEM PURCHASED ]', `Added "${item.name}" to your Inventory.`, 'gold');
+          const newBought = bought + qty;
+          showToast('[ ITEM PURCHASED ]', `Added ${qty}× "${item.name}" (${newBought}/${limit} this week).`, 'gold');
         } else if (btn.dataset.action === 'delete-shop-item') {
           state.shopItems = state.shopItems.filter(i => i.id !== id);
           saveState();
@@ -3740,8 +4495,10 @@
         const name = document.getElementById('nr-name').value.trim();
         const desc = document.getElementById('nr-desc').value.trim() || 'Custom personal reward';
         const cost = getFixedCustomRewardCost();
+        const wlEl = document.getElementById('nr-weekly-limit');
+        const weeklyLimit = Math.min(50, Math.max(1, parseInt(wlEl ? wlEl.value : '5', 10) || 5));
         if (!name) return;
-        state.shopItems.push({ id: 's_' + Date.now(), name, desc, cost, type: 'reward', custom: true });
+        state.shopItems.push({ id: 's_' + Date.now(), name, desc, cost, type: 'reward', custom: true, weeklyLimit });
         saveState();
         renderAll();
         e.target.reset();
@@ -4295,8 +5052,7 @@
           focusMode = 'focus';
           focusDurationSec = rem * 60;
           focusRemainingSec = focusDurationSec;
-          document.getElementById('focus-custom-min').value = rem;
-          document.getElementById('focus-task-input').value = q.title;
+            document.getElementById('focus-task-input').value = q.title;
           updateFocusDisplay();
           document.getElementById('btn-focus-start').click();
           showToast('[ FOCUS GATE LINKED ]', `Started ${rem}m timer for "${q.title}".`, 'cyan');
@@ -4331,8 +5087,10 @@
           gpsWatchId = navigator.geolocation.watchPosition(
             (pos) => {
               const { latitude, longitude, accuracy } = pos.coords;
-              document.getElementById('perm-gps-status').textContent = `Live (±${Math.round(accuracy)}m)`;
-              document.getElementById('gps-coords-note').textContent = `GPS Signal Active · Lat ${latitude.toFixed(4)}, Lon ${longitude.toFixed(4)}`;
+              const gpsBadgeEl = document.getElementById('perm-gps-status');
+              if (gpsBadgeEl) gpsBadgeEl.textContent = `Live (±${Math.round(accuracy)}m)`;
+              const gpsCoordsEl = document.getElementById('gps-coords-note');
+              if (gpsCoordsEl) gpsCoordsEl.textContent = `GPS Signal Active · Lat ${latitude.toFixed(4)}, Lon ${longitude.toFixed(4)}`;
               if (gpsLastPos && accuracy <= 80) {
                 const delta = haversineKm(gpsLastPos.lat, gpsLastPos.lon, latitude, longitude);
                 if (delta >= 0.005 && delta < 2.0) {
@@ -4467,8 +5225,11 @@
         if (delta > 2.4 && now - lastStepPeakTime > 320) {
           lastStepPeakTime = now;
           state.dailySteps = (state.dailySteps || 0) + 1;
+          recordStepsDelta(1);
+          syncWalkingQuestFromSteps();
           saveState();
           renderTracker();
+          renderQuests();
         }
       }
 
@@ -4504,50 +5265,37 @@
 
       document.getElementById('btn-step-add-250').addEventListener('click', () => {
         state.dailySteps = (state.dailySteps || 0) + 250;
+        recordStepsDelta(250);
+        syncWalkingQuestFromSteps();
         playTone('click');
         saveState();
         renderTracker();
+        renderAll();
       });
 
       document.getElementById('btn-step-add-1000').addEventListener('click', () => {
         state.dailySteps = (state.dailySteps || 0) + 1000;
+        recordStepsDelta(1000);
+        syncWalkingQuestFromSteps();
         playTone('click');
         saveState();
         renderTracker();
-      });
-
-      document.getElementById('btn-step-reset').addEventListener('click', () => {
-        state.dailySteps = 0;
-        state.lastSyncedSteps = 0;
-        saveState();
-        renderTracker();
-        showToast('[ STEPS RESET ]', 'Daily step counter cleared to 0.', 'cyan');
-      });
-
-      document.getElementById('btn-step-sync').addEventListener('click', () => {
-        const steps = state.dailySteps || 0;
-        const already = state.lastSyncedSteps || 0;
-        const deltaSteps = steps - already;
-        if (deltaSteps < 100) {
-          showToast('[ NO NEW STEPS ]', 'Record at least 100 new unsynced steps before syncing again.', 'gold');
-          return;
-        }
-        state.lastSyncedSteps = steps;
-        const kmVal = Number((deltaSteps * 0.00076).toFixed(2));
-        const xpGain = Math.max(15, Math.round(deltaSteps / 50));
-        const goldGain = Math.max(5, Math.round(deltaSteps / 120));
-        state.totalTrackedKm = Number(((state.totalTrackedKm || 0) + kmVal).toFixed(2));
-        if (!Array.isArray(state.trackingLogs)) state.trackingLogs = [];
-        const nowTime = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-        state.trackingLogs.unshift({ mode: 'Step Sync', summary: `+${deltaSteps.toLocaleString()} steps (${kmVal} km)`, xp: xpGain, time: nowTime });
-        if (state.trackingLogs.length > 20) state.trackingLogs = state.trackingLogs.slice(0, 20);
-        syncKmToCardioQuest(kmVal);
-        awardRewards(xpGain, goldGain, 'AGI', `Synced +${deltaSteps.toLocaleString()} Steps`);
         renderAll();
       });
 
-      // ================= ASCEND PRO SUBSCRIPTION, AI COACH & THEMES =================
-      let selectedPlan = 'yearly';
+      document.getElementById('btn-step-reset').addEventListener('click', () => {
+        const prevS = Math.max(0, Number(state.dailySteps) || 0);
+        state.dailySteps = 0;
+        state.lastSyncedSteps = 0;
+        if (prevS > 0) recordStepsDelta(-prevS);
+        syncWalkingQuestFromSteps();
+        saveState();
+        renderTracker();
+        renderAll();
+        showToast('[ STEPS RESET ]', 'Daily step counter cleared to 0.', 'cyan');
+      });
+
+      // ================= ASCEND AI COACH & THEMES =================
 
       function getWeakestStat() {
         const keys = ['STR', 'AGI', 'VIT', 'INT', 'PER'];
@@ -5401,18 +6149,6 @@
       function renderProCoach() {
         const el = document.getElementById('pro-coach-body');
         if (!el) return;
-        if (!state.isPro) {
-          el.innerHTML = `
-            <div class="flex-1 flex flex-col items-center justify-center text-center py-16 px-4 space-y-4">
-              <div class="w-12 h-12 rounded-full bg-purple-500/20 border border-purple-400/50 flex items-center justify-center">
-                <i data-lucide="sparkles" class="w-6 h-6 text-purple-300"></i>
-              </div>
-              <h2 class="text-xl font-bold text-white">Ascend AI</h2>
-              <p class="text-sm text-slate-400 max-w-sm leading-relaxed">Your emotion-aware routine &amp; mindset coach is available with <strong class="text-amber-300">Ascend Pro</strong>.</p>
-              <button data-action="unlock-pro-cta" type="button" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-500 to-purple-600 text-white text-xs font-extrabold uppercase tracking-wider hover:brightness-110">Unlock Ascend AI</button>
-            </div>`;
-          return;
-        }
 
         const mode = state.aiMode === 'cloud' ? 'cloud' : 'offline';
         const msgs = (state.aiMessages || []).slice(-50);
@@ -5537,11 +6273,11 @@
 
         let replyObj = null;
         let usedCloud = false;
-        if (mode === 'cloud' && BILLING_CONFIG.cloudAiEndpoint) {
+        if (mode === 'cloud' && AI_CONFIG.cloudAiEndpoint) {
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
           const timer = controller ? setTimeout(() => controller.abort(), 10000) : null;
           try {
-            const resp = await fetch(BILLING_CONFIG.cloudAiEndpoint, {
+            const resp = await fetch(AI_CONFIG.cloudAiEndpoint, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               signal: controller ? controller.signal : undefined,
@@ -5594,8 +6330,6 @@
         const act = btn.dataset.action;
         if (act === 'coach-voice-mic') {
           startCoachVoiceInput();
-        } else if (act === 'unlock-pro-cta') {
-          openModal('modal-pro');
         } else if (act === 'open-local-ai-models') {
           renderLocalAiModelsModal();
           openModal('modal-local-ai-models');
@@ -5636,11 +6370,6 @@
       });
 
       document.getElementById('btn-export-csv').addEventListener('click', () => {
-        if (!state.isPro) {
-          showToast('[ PRO FEATURE ]', 'Upgrade to Ascend Pro to export CSV analytics.', 'gold');
-          openModal('modal-pro');
-          return;
-        }
         const rows = [['Date', 'XP_Earned', 'Quests_Cleared']];
         (state.history || []).forEach(h => rows.push([h.date, h.xp, h.cleared]));
         const csv = rows.map(r => r.join(',')).join('\n');
@@ -5659,11 +6388,6 @@
       document.querySelectorAll('.theme-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const t = btn.dataset.theme;
-          if (t !== 'cyan' && !state.isPro) {
-            showToast('[ PRO THEME ]', 'Unlock Violet, Crimson & Emerald auras with Ascend Pro!', 'gold');
-            openModal('modal-pro');
-            return;
-          }
           state.theme = t;
           saveState();
           renderHeader();
@@ -5672,53 +6396,7 @@
         });
       });
 
-      document.getElementById('btn-open-pro').addEventListener('click', () => {
-        const statusBox = document.getElementById('pro-active-status');
-        if (statusBox) statusBox.classList.toggle('hidden', !state.isPro);
-        const planName = document.getElementById('pro-plan-name');
-        if (planName) planName.textContent = (state.proPlan || 'yearly').toUpperCase();
-        openModal('modal-pro');
-      });
 
-      document.querySelectorAll('.plan-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedPlan = btn.dataset.plan;
-          document.querySelectorAll('.plan-btn').forEach(b => {
-            const active = b.dataset.plan === selectedPlan;
-            b.className = active
-              ? 'plan-btn p-2.5 rounded-xl border-2 border-amber-400 bg-amber-500/15 text-center'
-              : 'plan-btn p-2.5 rounded-xl border border-slate-600 bg-slate-900/90 text-center';
-          });
-          playTone('click');
-        });
-      });
-
-      document.getElementById('btn-subscribe-now').addEventListener('click', () => {
-        if (BILLING_CONFIG.mode === 'live_checkout' && BILLING_CONFIG.checkoutUrls[selectedPlan]) {
-          window.open(BILLING_CONFIG.checkoutUrls[selectedPlan], '_blank', 'noopener');
-          return;
-        }
-        state.isPro = true;
-        state.proPlan = selectedPlan;
-        saveState();
-        closeModal('modal-pro');
-        renderAll();
-        playTone('levelup');
-        if (typeof window.confetti === 'function') {
-          window.confetti({ particleCount: 95, spread: 75, origin: { y: 0.6 }, colors: ['#f59e0b', '#a855f7', '#00e5ff'] });
-        }
-        showToast('[ ASCEND PRO ACTIVATED ]', `Unlocked all Pro features (${selectedPlan.toUpperCase()} test mode)!`, 'gold');
-      });
-
-      document.getElementById('btn-cancel-pro-demo').addEventListener('click', () => {
-        state.isPro = false;
-        state.proPlan = null;
-        state.theme = 'cyan';
-        saveState();
-        closeModal('modal-pro');
-        renderAll();
-        showToast('[ PLAN CHANGED ]', 'Switched back to Free Tier.', 'cyan');
-      });
 
       // ================= FEATURES 1–6: BOSS, HEATMAP, SET TIMER, ALLIES, WATER/SLEEP, REMINDERS =================
       const BOSS_LIST = [
@@ -6124,10 +6802,120 @@
         updateRestClock();
       });
 
-      // Feature 5: Water & Sleep Quick-Logs
+      // Feature 5: Water & Sleep Quick-Logs (Two-Way Sync with Hydration Quest)
+      const TRACK_WATER_MAX = 8;
+
+      function isHydrationQuest(q) {
+        if (!q) return false;
+        const t = String(q.title || '').toLowerCase();
+        const u = String(q.unit || '').toLowerCase();
+        return q.id === 'q6' || t.includes('hydrat') || t.includes('water') || t.includes('pani') || t.includes('paani') || t.includes('पानी') || t.includes('પાણી') || u.includes('glass');
+      }
+
+      function findHydrationQuest() {
+        return (state.quests || []).find(q => isHydrationQuest(q)) || null;
+      }
+
+      function syncWaterGlassesAndRewards(targetCount, showToastMsg = false) {
+        const prev = Math.max(0, Math.min(TRACK_WATER_MAX, Math.round(Number(state.waterGlasses) || 0)));
+        const next = Math.max(0, Math.min(TRACK_WATER_MAX, Math.round(Number(targetCount) || 0)));
+        if (!Array.isArray(state.waterRewardLog)) state.waterRewardLog = [];
+        if (next > prev) {
+          const addCount = next - prev;
+          let addedXp = 0;
+          let addedGold = 0;
+          for (let i = 0; i < addCount; i++) {
+            const rew = awardRewards(5, 2, 'VIT', '');
+            if (rew) {
+              state.waterRewardLog.push(rew);
+              addedXp += Math.round(rew.xp || 0);
+              addedGold += Math.round(rew.gold || 0);
+            }
+          }
+          state.waterGlasses = next;
+          if (showToastMsg) {
+            playTone('complete');
+            showToast(
+              `[ HYDRATION +${addCount} ]`,
+              `Synced with Track (+${addedXp} XP, +${addedGold} Gold)`,
+              'emerald'
+            );
+          }
+          return { added: addCount, addedXp, addedGold, reverted: { xp: 0, gold: 0 } };
+        }
+        if (next < prev) {
+          const subCount = prev - next;
+          state.waterGlasses = next;
+          const rev = revertWaterRewards(subCount);
+          if (showToastMsg && (rev.xp > 0 || rev.gold > 0)) {
+            playTone('click');
+            showToast(
+              `[ HYDRATION -${subCount} ]`,
+              `Removed from Track (-${rev.xp} XP, -${rev.gold} Gold)`,
+              'cyan'
+            );
+          }
+          return { added: 0, addedXp: 0, addedGold: 0, reverted: rev };
+        }
+        state.waterGlasses = next;
+        return { added: 0, addedXp: 0, addedGold: 0, reverted: { xp: 0, gold: 0 } };
+      }
+
+      function syncHydrationFromQuest(q) {
+        if (!isHydrationQuest(q)) return { added: 0, addedXp: 0, addedGold: 0, reverted: { xp: 0, gold: 0 } };
+        return syncWaterGlassesAndRewards(Math.round(Number(q.current) || 0), false);
+      }
+
+      function isWalkingQuest(q) {
+        if (!q) return false;
+        const t = String(q.title || '').toLowerCase();
+        const u = String(q.unit || '').toLowerCase();
+        return t.includes('walk') || u.includes('step');
+      }
+
+      function findWalkingQuest() {
+        return (state.quests || []).find(q => isWalkingQuest(q)) || null;
+      }
+
+      function syncWalkingQuestFromSteps() {
+        const wq = findWalkingQuest();
+        if (!wq) return;
+        const steps = Math.max(0, Math.round(Number(state.dailySteps) || 0));
+        const target = Math.max(1, Number(wq.target) || 8000);
+        // Step sensor keeps counting past daily goal; Walking quest caps at its set target
+        wq.current = Math.min(target, steps);
+        if (wq.current >= target && !wq.completed) {
+          completeQuestObj(wq, target);
+        } else if (wq.completed && wq.current < target) {
+          revertQuestReward(wq);
+          wq.completed = false;
+        }
+      }
+
+      function syncStepsFromWalkingQuest(q, isDecrease = false) {
+        if (!isWalkingQuest(q)) return;
+        const qVal = Math.max(0, Math.round(Number(q.current) || 0));
+        const prevSteps = Math.max(0, Number(state.dailySteps) || 0);
+        if (isDecrease) {
+          state.dailySteps = qVal;
+        } else {
+          // Preserve extra steps beyond quest target if sensor already exceeded it
+          state.dailySteps = Math.max(prevSteps, qVal);
+        }
+        const diff = state.dailySteps - prevSteps;
+        if (diff !== 0) recordStepsDelta(diff);
+      }
+
       function renderWaterAndSleep() {
         const w = document.getElementById('water-count');
-        if (w) w.textContent = state.waterGlasses || 0;
+        if (w) w.textContent = Math.max(0, Math.min(TRACK_WATER_MAX, state.waterGlasses || 0));
+        const wp = document.getElementById('btn-water-plus');
+        if (wp) {
+          const atMax = (state.waterGlasses || 0) >= TRACK_WATER_MAX;
+          wp.disabled = atMax;
+          wp.classList.toggle('opacity-50', atMax);
+          wp.classList.toggle('cursor-not-allowed', atMax);
+        }
         const s = document.getElementById('sleep-hours');
         if (s) s.textContent = Number(state.sleepHours || 7).toFixed(1);
         const sn = document.getElementById('sleep-status-note');
@@ -6140,21 +6928,81 @@
       }
 
       document.getElementById('btn-water-plus').addEventListener('click', () => {
-        state.waterGlasses = (state.waterGlasses || 0) + 1;
-        const hydroQ = state.quests.find(q => !q.completed && (q.title.toLowerCase().includes('hydrat') || q.unit.toLowerCase().includes('glass')));
-        if (hydroQ) {
-          hydroQ.current = Math.min(hydroQ.target, hydroQ.current + 1);
-          if (hydroQ.current >= hydroQ.target) completeQuestObj(hydroQ);
+        const cur = Math.max(0, state.waterGlasses || 0);
+        if (cur >= TRACK_WATER_MAX) {
+          showToast('[ HYDRATION FULL ]', `Daily tracker goal reached (${TRACK_WATER_MAX}/${TRACK_WATER_MAX} glasses).`, 'emerald');
+          return;
         }
-        awardRewards(5, 2, 'VIT', 'Hydration +1 Glass');
+        state.waterGlasses = Math.min(TRACK_WATER_MAX, cur + 1);
+        const hydroQ = findHydrationQuest();
+        if (hydroQ) {
+          hydroQ.current = Math.min(hydroQ.target, state.waterGlasses);
+          if (hydroQ.current >= hydroQ.target && !hydroQ.completed) {
+            completeQuestObj(hydroQ);
+          }
+        }
+        const wRew = awardRewards(5, 2, 'VIT', 'Hydration +1 Glass');
+        if (!Array.isArray(state.waterRewardLog)) state.waterRewardLog = [];
+        if (wRew) state.waterRewardLog.push(wRew);
+        saveState();
+        renderWaterAndSleep();
         renderAll();
       });
 
+      function revertWaterRewards(count) {
+        if (count <= 0) return { xp: 0, gold: 0 };
+        if (!Array.isArray(state.waterRewardLog)) state.waterRewardLog = [];
+        let totalXp = 0;
+        let totalGold = 0;
+        const n = Math.round(count);
+        for (let i = 0; i < n; i++) {
+          const rew = state.waterRewardLog.length > 0
+            ? state.waterRewardLog.pop()
+            : { xp: 5, gold: 2, stat: 'VIT', bossDmg: 0 };
+          if (!rew) continue;
+          const dXp = Math.round(rew.xp || 0);
+          const dGold = Math.round(rew.gold || 0);
+          totalXp += dXp;
+          totalGold += dGold;
+          state.gold = Math.max(0, (state.gold || 0) - dGold);
+          state.xp = (state.xp || 0) - dXp;
+          while (state.xp < 0 && state.level > 1) {
+            state.level -= 1;
+            state.xp += xpForLevel(state.level);
+            state.statPoints = Math.max(0, (state.statPoints || 0) - 5);
+          }
+          if (state.xp < 0) state.xp = 0;
+          if (rew.stat && state.stats && state.stats[rew.stat] !== undefined) {
+            state.stats[rew.stat] = Math.max(10, Number((state.stats[rew.stat] - 0.2).toFixed(1)));
+          }
+          if (rew.bossDmg > 0 && typeof healBossDamage === 'function') {
+            healBossDamage(rew.bossDmg);
+          }
+          if (state.history && state.history.length) {
+            const hist = ensureTodayHistory();
+            if (hist) hist.xp = Math.max(0, (hist.xp || 0) - dXp);
+          }
+        }
+        return { xp: totalXp, gold: totalGold };
+      }
+
       document.getElementById('btn-water-minus').addEventListener('click', () => {
-        if ((state.waterGlasses || 0) <= 0) return;
-        state.waterGlasses -= 1;
+        const cur = Math.max(0, state.waterGlasses || 0);
+        if (cur <= 0) return;
+        state.waterGlasses = cur - 1;
+        revertWaterRewards(1);
+        const hydroQ = findHydrationQuest();
+        if (hydroQ) {
+          hydroQ.current = Math.max(0, Math.min(hydroQ.target, state.waterGlasses));
+          if (hydroQ.completed && hydroQ.current < hydroQ.target) {
+            revertQuestReward(hydroQ);
+            hydroQ.completed = false;
+          }
+        }
+        playTone('click');
         saveState();
         renderWaterAndSleep();
+        renderAll();
       });
 
       document.getElementById('btn-sleep-plus').addEventListener('click', () => {
@@ -7439,12 +8287,31 @@
             playHaptic();
           });
         });
+        function closeOtherObAccordions(keepListId) {
+          const pairs = [
+            ['ob-age-list', 'ob-age-chev'],
+            ['ob-exp-list', 'ob-exp-chev'],
+            ['ob-goals-grid', 'ob-goal-chev']
+          ];
+          pairs.forEach(([lid, cid]) => {
+            if (lid === keepListId) return;
+            const other = document.getElementById(lid);
+            const otherChev = document.getElementById(cid);
+            if (other && other.classList.contains('open')) {
+              other.classList.remove('open');
+              if (otherChev) otherChev.style.transform = 'rotate(0deg)';
+            }
+          });
+        }
+
         document.getElementById('btn-ob-exp')?.addEventListener('click', () => {
           const list = document.getElementById('ob-exp-list');
           const chev = document.getElementById('ob-exp-chev');
           if (!list) return;
-          const open = list.classList.toggle('open');
-          if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+          const willOpen = !list.classList.contains('open');
+          closeOtherObAccordions(willOpen ? 'ob-exp-list' : null);
+          list.classList.toggle('open', willOpen);
+          if (chev) chev.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
           playHaptic();
         });
 
@@ -7472,12 +8339,15 @@
           const list = document.getElementById('ob-age-list');
           const chev = document.getElementById('ob-age-chev');
           if (!list) return;
-          const open = list.classList.toggle('open');
-          if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+          const willOpen = !list.classList.contains('open');
+          closeOtherObAccordions(willOpen ? 'ob-age-list' : null);
+          list.classList.toggle('open', willOpen);
+          if (chev) chev.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
           playHaptic();
         });
 
         document.getElementById('btn-ob-dob')?.addEventListener('click', () => {
+          closeOtherObAccordions(null);
           buildCalYearList();
           renderCalendarDays();
           document.getElementById('modal-ob-calendar')?.classList.remove('hidden');
@@ -7516,8 +8386,10 @@
           const list = document.getElementById('ob-goals-grid');
           const chev = document.getElementById('ob-goal-chev');
           if (!list) return;
-          const open = list.classList.toggle('open');
-          if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+          const willOpen = !list.classList.contains('open');
+          closeOtherObAccordions(willOpen ? 'ob-goals-grid' : null);
+          list.classList.toggle('open', willOpen);
+          if (chev) chev.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
           playHaptic();
         });
 
@@ -7592,7 +8464,7 @@
             let usedOnlineAi = false;
 
             // If connected to internet, upgrade the plan using the Online Cloud AI
-            if (navigator.onLine !== false && BILLING_CONFIG && BILLING_CONFIG.cloudAiEndpoint) {
+            if (navigator.onLine !== false && AI_CONFIG && AI_CONFIG.cloudAiEndpoint) {
               const statusTxt = document.getElementById('ob-analyzing-text');
               if (statusTxt) statusTxt.textContent = 'Connected! Crafting your personalized plan with Online AI...';
               const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -7611,7 +8483,7 @@
                   `Rule: For non-km exercises, target MUST be a multiple of 10 (minimum 10). Keep targets safe for age, BMI, and experience level.`
                 ].join('\n');
 
-                const resp = await fetch(BILLING_CONFIG.cloudAiEndpoint, {
+                const resp = await fetch(AI_CONFIG.cloudAiEndpoint, {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   signal: controller ? controller.signal : undefined,
@@ -8034,7 +8906,13 @@
           activeRecognition = null;
           micBtn?.classList.remove('animate-pulse', 'text-rose-300', 'border-rose-400/70');
         };
-        rec.start();
+        try {
+          rec.start();
+        } catch (err) {
+          activeRecognition = null;
+          micBtn?.classList.remove('animate-pulse', 'text-rose-300', 'border-rose-400/70');
+          showToast('[ VOICE ERROR ]', 'Could not start microphone. Please try again.', 'gold');
+        }
       }
 
 
@@ -8106,6 +8984,1168 @@
         startGpsTracking(state.activeSession.questId, state.activeSession);
         showToast('[ SESSION RESTORED ]', 'Resumed your active live tracking quest automatically.', 'cyan');
       }
+
+      // ================= ORIGIN HEALTH STYLE WEIGHT TRACKER =================
+      let wtRange = 'recents';
+      let wtMetric = 'weight';
+      let wtChartInst = null;
+      let wtTempHeight = 170;
+
+      function ensureWeightState() {
+        if (!Array.isArray(state.weightLogs)) state.weightLogs = [];
+        if (!state.weightHeightCm || !Number.isFinite(Number(state.weightHeightCm))) {
+          const profH = state.profile && Number(state.profile.heightCm);
+          state.weightHeightCm = (profH >= 100 && profH <= 230) ? Math.round(profH) : 170;
+        }
+      }
+
+      function getSortedWeightLogs() {
+        ensureWeightState();
+        return state.weightLogs.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      }
+
+      function calcBmiInfo(kg, heightCm) {
+        const h = (Number(heightCm) || 170) / 100;
+        const bmi = kg / (h * h);
+        if (bmi < 18.5) return { bmi, label: 'Underweight', color: '#3b82f6', tw: 'text-blue-400', angle: -90 + Math.max(0, Math.min(1, (bmi - 12) / 6.5)) * 55 };
+        if (bmi < 25) return { bmi, label: 'Normal', color: '#10b981', tw: 'text-emerald-400', angle: -35 + Math.max(0, Math.min(1, (bmi - 18.5) / 6.5)) * 60 };
+        if (bmi < 30) return { bmi, label: 'Overweight', color: '#f59e0b', tw: 'text-amber-400', angle: 25 + Math.max(0, Math.min(1, (bmi - 25) / 5)) * 50 };
+        return { bmi, label: 'Obese', color: '#ef4444', tw: 'text-red-400', angle: 75 + Math.max(0, Math.min(1, (bmi - 30) / 12)) * 50 };
+      }
+
+      function formatRelTime(ts) {
+        const diffMin = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+        if (diffMin < 1) return 'Just now';
+        if (diffMin < 60) return `${diffMin}m ago`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `${diffHr}h ago`;
+        return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      }
+
+      function formatWtEntryDate(ts) {
+        return new Date(ts).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
+      }
+
+      function renderWeightCard() {
+        ensureWeightState();
+        const logs = getSortedWeightLogs();
+        const valEl = document.getElementById('wt-card-val');
+        const updEl = document.getElementById('wt-card-updated');
+        const bmiEl = document.getElementById('wt-card-bmi');
+        const stEl = document.getElementById('wt-card-status');
+        const dEl = document.getElementById('wt-card-delta');
+        const arcEl = document.getElementById('wt-card-arc');
+        const ptrEl = document.getElementById('wt-card-pointer');
+        if (!valEl) return;
+
+        if (!logs.length) {
+          valEl.textContent = '--';
+          if (updEl) updEl.textContent = 'Tap to log & track BMI';
+          if (bmiEl) bmiEl.textContent = 'BMI --';
+          if (stEl) { stEl.textContent = 'Add weight'; stEl.className = 'text-xs font-extrabold text-cyan-300'; }
+          if (dEl) dEl.textContent = 'No entries yet';
+          if (arcEl) { arcEl.style.stroke = '#475569'; arcEl.style.strokeDashoffset = '226'; }
+          if (ptrEl) ptrEl.setAttribute('transform', 'rotate(-90 70 68)');
+          return;
+        }
+
+        const latest = logs[0];
+        const info = calcBmiInfo(latest.kg, state.weightHeightCm);
+        valEl.textContent = Number.isInteger(latest.kg) ? latest.kg : latest.kg.toFixed(1);
+        if (updEl) updEl.textContent = formatRelTime(latest.ts);
+        if (bmiEl) bmiEl.textContent = `BMI ${info.bmi.toFixed(1)}`;
+        if (stEl) { stEl.textContent = info.label; stEl.className = `text-xs font-extrabold ${info.tw}`; }
+        if (arcEl) {
+          const pct = Math.max(0.08, Math.min(1, (info.bmi - 12) / 28));
+          arcEl.style.stroke = info.color;
+          arcEl.style.strokeDashoffset = String(226 * (1 - pct));
+        }
+        if (ptrEl) ptrEl.setAttribute('transform', `rotate(${info.angle * 0.72} 70 68)`);
+        if (dEl) {
+          if (logs.length >= 2) {
+            const diff = latest.kg - logs[1].kg;
+            const arrow = diff < 0 ? '↓' : (diff > 0 ? '↑' : '•');
+            dEl.textContent = diff === 0 ? 'No change vs last' : `${arrow} ${Math.abs(diff).toFixed(1).replace(/\.0$/, '')} kg vs last`;
+          } else {
+            dEl.textContent = 'First entry logged';
+          }
+        }
+      }
+
+      function renderWeightScreen() {
+        ensureWeightState();
+        const logs = getSortedWeightLogs();
+
+        document.querySelectorAll('.wt-range-btn').forEach(b => {
+          const active = b.dataset.wtRange === wtRange;
+          b.className = active
+            ? 'wt-range-btn py-2 rounded-full text-xs font-bold bg-slate-800 text-white shadow'
+            : 'wt-range-btn py-2 rounded-full text-xs font-bold text-slate-400 hover:text-white';
+        });
+
+        const recPanel = document.getElementById('wt-panel-recents');
+        const trPanel = document.getElementById('wt-panel-trend');
+        if (wtRange === 'recents') {
+          recPanel?.classList.remove('hidden');
+          trPanel?.classList.add('hidden');
+          const recW = document.getElementById('wt-rec-weight');
+          const recDate = document.getElementById('wt-rec-date');
+          const recBmi = document.getElementById('wt-rec-bmi');
+          const recH = document.getElementById('wt-rec-height-lbl');
+          const recBf = document.getElementById('wt-rec-bf');
+          const bigVal = document.getElementById('wt-big-val');
+          const bigCat = document.getElementById('wt-big-cat');
+          const bigPtr = document.getElementById('wt-big-pointer');
+          const deltaPill = document.getElementById('wt-rec-delta-pill');
+          if (recH) recH.textContent = `Height: ${state.weightHeightCm} cm`;
+
+          if (!logs.length) {
+            if (recW) recW.textContent = '--';
+            if (recDate) recDate.textContent = 'No entry';
+            if (recBmi) recBmi.textContent = '--';
+            if (recBf) recBf.textContent = '--';
+            if (bigVal) bigVal.textContent = '--';
+            if (bigCat) { bigCat.textContent = 'Add entry'; bigCat.className = 'text-sm font-extrabold text-cyan-300 mt-2'; }
+            if (bigPtr) bigPtr.setAttribute('transform', 'rotate(-95 130 130)');
+            if (deltaPill) deltaPill.textContent = 'Tap + above to log your first weight';
+            return;
+          }
+
+          const latest = logs[0];
+          const info = calcBmiInfo(latest.kg, state.weightHeightCm);
+          const kgTxt = Number.isInteger(latest.kg) ? String(latest.kg) : latest.kg.toFixed(1);
+          if (recW) recW.textContent = kgTxt;
+          if (recDate) recDate.textContent = formatRelTime(latest.ts);
+          if (recBmi) recBmi.textContent = Math.round(info.bmi);
+          if (recBf) recBf.textContent = (latest.bodyFat != null && !isNaN(latest.bodyFat)) ? `${latest.bodyFat}%` : '--';
+          if (bigVal) bigVal.textContent = kgTxt;
+          if (bigCat) { bigCat.textContent = info.label; bigCat.className = `text-sm font-extrabold mt-2 ${info.tw}`; }
+          if (bigPtr) bigPtr.setAttribute('transform', `rotate(${info.angle} 130 130)`);
+          if (deltaPill) {
+            if (logs.length >= 2) {
+              const diff = latest.kg - logs[1].kg;
+              if (diff === 0) deltaPill.innerHTML = 'Compared to last time · <span class="text-slate-200">No change</span>';
+              else {
+                const col = diff < 0 ? 'text-emerald-400' : 'text-amber-300';
+                const arr = diff < 0 ? '↓' : '↑';
+                deltaPill.innerHTML = `Compared to last time <span class="${col}">${arr} ${Math.abs(diff).toFixed(1).replace(/\.0$/, '')} kg</span>`;
+              }
+            } else {
+              deltaPill.textContent = 'First entry saved';
+            }
+          }
+        } else {
+          recPanel?.classList.add('hidden');
+          trPanel?.classList.remove('hidden');
+
+          document.querySelectorAll('.wt-metric-btn').forEach(b => {
+            const active = b.dataset.wtMetric === wtMetric;
+            b.className = active
+              ? 'wt-metric-btn py-2.5 rounded-xl text-xs font-extrabold border border-cyan-400/70 bg-cyan-500/15 text-cyan-200'
+              : 'wt-metric-btn py-2.5 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900 text-slate-300';
+          });
+
+          const now = new Date();
+          const daysBack = wtRange === 'week' ? 7 : wtRange === 'month' ? 30 : 365;
+          const cutoff = now.getTime() - daysBack * 86400000;
+          const filtered = logs
+            .filter(l => (l.ts || 0) >= cutoff)
+            .filter(l => wtMetric === 'bodyFat' ? (l.bodyFat != null && !isNaN(l.bodyFat)) : true)
+            .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+
+          const startStr = new Date(cutoff).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          const endStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          const rangeEl = document.getElementById('wt-trend-range');
+          if (rangeEl) rangeEl.textContent = `${startStr} – ${endStr}`;
+          const lblEl = document.getElementById('wt-trend-label');
+          if (lblEl) lblEl.textContent = wtMetric === 'bodyFat' ? 'Average body fat' : 'Average weight';
+          const unitEl = document.getElementById('wt-trend-unit');
+          if (unitEl) unitEl.textContent = wtMetric === 'bodyFat' ? '%' : 'kg';
+          const avgEl = document.getElementById('wt-trend-avg');
+          const emptyEl = document.getElementById('wt-trend-empty');
+          const canvas = document.getElementById('wt-trend-chart');
+
+          if (!filtered.length) {
+            if (avgEl) avgEl.textContent = '--';
+            if (emptyEl) emptyEl.classList.remove('hidden');
+            if (canvas) canvas.parentElement.classList.add('hidden');
+            return;
+          }
+          if (emptyEl) emptyEl.classList.add('hidden');
+          if (canvas) canvas.parentElement.classList.remove('hidden');
+
+          const vals = filtered.map(l => wtMetric === 'bodyFat' ? Number(l.bodyFat) : Number(l.kg));
+          const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+          if (avgEl) avgEl.textContent = avg.toFixed(1).replace(/\.0$/, '');
+
+          if (canvas && window.Chart) {
+            if (wtChartInst) wtChartInst.destroy();
+            const labels = filtered.map(l => {
+              const d = new Date(l.ts);
+              if (wtRange === 'week') return d.toLocaleDateString('en-US', { weekday: 'short' });
+              if (wtRange === 'month') return `${d.getDate()}`;
+              return d.toLocaleDateString('en-US', { month: 'short' });
+            });
+            const colors = filtered.map(l => calcBmiInfo(l.kg, state.weightHeightCm).color);
+            wtChartInst = new window.Chart(canvas, {
+              type: 'line',
+              data: {
+                labels,
+                datasets: [{
+                  label: wtMetric === 'bodyFat' ? 'Body Fat %' : 'Weight (kg)',
+                  data: vals,
+                  borderColor: 'rgba(226,232,240,0.45)',
+                  borderWidth: 2,
+                  tension: 0.25,
+                  pointRadius: 5,
+                  pointHoverRadius: 7,
+                  pointBackgroundColor: '#0d1426',
+                  pointBorderColor: colors,
+                  pointBorderWidth: 2.5
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                  x: { grid: { color: 'rgba(148,163,184,0.08)' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                  y: { position: 'right', grid: { color: 'rgba(148,163,184,0.12)' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                }
+              }
+            });
+          }
+        }
+      }
+
+      function renderWeightAllData() {
+        const logs = getSortedWeightLogs();
+        const cntEl = document.getElementById('wt-all-count');
+        if (cntEl) cntEl.textContent = `${logs.length} entr${logs.length === 1 ? 'y' : 'ies'}`;
+        const listEl = document.getElementById('wt-all-list');
+        if (!listEl) return;
+        if (!logs.length) {
+          listEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-8 hud-panel rounded-2xl">No weight records yet.</div>';
+          return;
+        }
+        listEl.innerHTML = logs.map(item => `
+          <div class="p-3.5 rounded-2xl bg-[#0d1426] border border-slate-800 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
+                <i data-lucide="scale" class="w-5 h-5 text-emerald-300"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-base font-black text-white">${item.kg} kg</div>
+                <div class="text-[11px] text-slate-400">Body fat percentage ${item.bodyFat != null ? item.bodyFat + '%' : '--'}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[11px] text-slate-400 text-right">${formatWtEntryDate(item.ts)}</span>
+              <button type="button" data-action="wt-delete" data-id="${escHtml(item.id)}" class="p-1.5 rounded-lg bg-slate-900 text-slate-500 hover:text-rose-400" aria-label="Delete">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      }
+
+      document.getElementById('btn-open-weight-screen')?.addEventListener('click', () => {
+        ensureWeightState();
+        renderWeightScreen();
+        openModal('modal-weight-tracker');
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      });
+      document.getElementById('btn-wt-back')?.addEventListener('click', () => {
+        document.getElementById('wt-overflow-menu')?.classList.add('hidden');
+        closeModal('modal-weight-tracker');
+        renderWeightCard();
+      });
+      document.getElementById('btn-wt-menu')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('wt-overflow-menu')?.classList.toggle('hidden');
+      });
+      document.getElementById('modal-weight-tracker')?.addEventListener('click', (e) => {
+        if (!e.target.closest('#btn-wt-menu') && !e.target.closest('#wt-overflow-menu')) {
+          document.getElementById('wt-overflow-menu')?.classList.add('hidden');
+        }
+      });
+      document.querySelectorAll('.wt-range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          wtRange = btn.dataset.wtRange;
+          renderWeightScreen();
+          playTone('click');
+        });
+      });
+      document.querySelectorAll('.wt-metric-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          wtMetric = btn.dataset.wtMetric;
+          renderWeightScreen();
+          playTone('click');
+        });
+      });
+
+      function validateWeightAddForm() {
+        const dEl = document.getElementById('wt-add-date');
+        const tEl = document.getElementById('wt-add-time');
+        const kgEl = document.getElementById('wt-add-kg');
+        const bfEl = document.getElementById('wt-add-bf');
+        const saveBtn = document.getElementById('btn-wt-add-save');
+        const errEl = document.getElementById('wt-add-error');
+
+        let errMsg = '';
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+        const nowTimeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        const dVal = (dEl?.value || '').trim();
+        const tVal = (tEl?.value || '').trim();
+        const kgRaw = (kgEl?.value || '').trim();
+        const bfRaw = (bfEl?.value || '').trim();
+
+        if (dEl) dEl.max = todayStr;
+        if (tEl) {
+          if (dVal === todayStr) tEl.max = nowTimeStr;
+          else tEl.removeAttribute('max');
+        }
+
+        if (!dVal) {
+          errMsg = 'Please select a valid date.';
+        } else if (dVal > todayStr) {
+          errMsg = 'Date cannot be ahead of today.';
+        } else if (!tVal) {
+          errMsg = 'Please select a valid time.';
+        } else if (dVal === todayStr && tVal > nowTimeStr) {
+          errMsg = `Time cannot be ahead of current time (${nowTimeStr}).`;
+        } else {
+          const pickedTs = new Date(`${dVal}T${tVal}`).getTime();
+          if (!Number.isFinite(pickedTs)) {
+            errMsg = 'Please enter a valid date and time.';
+          }
+        }
+
+        if (!errMsg) {
+          if (kgRaw === '') {
+            errMsg = ''; // Required but silent until filled; button stays gray
+          } else {
+            const kg = parseFloat(kgRaw);
+            if (!Number.isFinite(kg) || kg < 20 || kg > 300) {
+              errMsg = 'Weight must be between 20 and 300 kg.';
+            }
+          }
+        }
+
+        if (!errMsg && bfRaw !== '') {
+          const bf = parseFloat(bfRaw);
+          if (!Number.isFinite(bf) || bf < 3 || bf > 75) {
+            errMsg = 'Body fat must be between 3% and 75%.';
+          }
+        }
+
+        const kgNum = parseFloat(kgRaw);
+        const isValid = !errMsg && kgRaw !== '' && Number.isFinite(kgNum) && kgNum >= 20 && kgNum <= 300;
+
+        if (saveBtn) {
+          saveBtn.disabled = !isValid;
+          saveBtn.className = isValid
+            ? 'w-11 h-9 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 flex items-center justify-center font-black transition'
+            : 'w-11 h-9 rounded-full bg-slate-700 text-slate-400 cursor-not-allowed opacity-70 flex items-center justify-center font-black transition';
+        }
+        if (errEl) {
+          if (errMsg) {
+            errEl.textContent = errMsg;
+            errEl.classList.remove('hidden');
+          } else {
+            errEl.textContent = '';
+            errEl.classList.add('hidden');
+          }
+        }
+        return isValid;
+      }
+
+      ['wt-add-date', 'wt-add-time', 'wt-add-kg', 'wt-add-bf'].forEach(fid => {
+        const el = document.getElementById(fid);
+        el?.addEventListener('input', validateWeightAddForm);
+        el?.addEventListener('change', validateWeightAddForm);
+      });
+
+      document.getElementById('btn-wt-open-add')?.addEventListener('click', () => {
+        const now = new Date();
+        const dStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+        const tStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        const dEl = document.getElementById('wt-add-date');
+        const tEl = document.getElementById('wt-add-time');
+        const kgEl = document.getElementById('wt-add-kg');
+        const bfEl = document.getElementById('wt-add-bf');
+        if (dEl) { dEl.value = dStr; dEl.max = dStr; }
+        if (tEl) tEl.value = tStr;
+        if (kgEl) kgEl.value = '';
+        if (bfEl) bfEl.value = '';
+        validateWeightAddForm();
+        openModal('modal-weight-add');
+        setTimeout(() => kgEl?.focus(), 120);
+      });
+      document.getElementById('btn-wt-add-cancel')?.addEventListener('click', () => closeModal('modal-weight-add'));
+      document.getElementById('btn-wt-add-save')?.addEventListener('click', () => {
+        if (!validateWeightAddForm()) return;
+        const kg = parseFloat(document.getElementById('wt-add-kg')?.value || '');
+        const bfRaw = (document.getElementById('wt-add-bf')?.value || '').trim();
+        const bodyFat = bfRaw !== '' ? Math.round(parseFloat(bfRaw) * 10) / 10 : null;
+        const dVal = document.getElementById('wt-add-date')?.value;
+        const tVal = document.getElementById('wt-add-time')?.value || '12:00';
+        const ts = dVal ? new Date(`${dVal}T${tVal}`).getTime() : Date.now();
+        ensureWeightState();
+        state.weightLogs.push({
+          id: 'wt_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+          kg: Math.round(kg * 10) / 10,
+          bodyFat,
+          ts: Number.isFinite(ts) ? ts : Date.now()
+        });
+        saveState();
+        closeModal('modal-weight-add');
+        renderWeightCard();
+        renderWeightScreen();
+        playTone('complete');
+        showToast('[ WEIGHT LOGGED ]', `Saved ${Math.round(kg * 10) / 10} kg.`, 'emerald');
+      });
+
+      document.getElementById('btn-wt-all-data')?.addEventListener('click', () => {
+        document.getElementById('wt-overflow-menu')?.classList.add('hidden');
+        renderWeightAllData();
+        openModal('modal-weight-all-data');
+      });
+      document.getElementById('btn-wt-all-back')?.addEventListener('click', () => closeModal('modal-weight-all-data'));
+      document.getElementById('wt-all-list')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action="wt-delete"]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        state.weightLogs = (state.weightLogs || []).filter(x => x.id !== id);
+        saveState();
+        renderWeightAllData();
+        renderWeightCard();
+        renderWeightScreen();
+        playTone('click');
+      });
+
+      function syncHeightPickerUI() {
+        const vEl = document.getElementById('wt-h-val');
+        const pEl = document.getElementById('wt-h-prev');
+        const nEl = document.getElementById('wt-h-next');
+        const sEl = document.getElementById('wt-h-slider');
+        if (vEl) vEl.textContent = wtTempHeight;
+        if (pEl) pEl.textContent = Math.max(100, wtTempHeight - 1);
+        if (nEl) nEl.textContent = Math.min(230, wtTempHeight + 1);
+        if (sEl) sEl.value = wtTempHeight;
+      }
+      document.getElementById('btn-wt-modify-height')?.addEventListener('click', () => {
+        document.getElementById('wt-overflow-menu')?.classList.add('hidden');
+        ensureWeightState();
+        wtTempHeight = state.weightHeightCm;
+        syncHeightPickerUI();
+        openModal('modal-weight-height');
+      });
+      document.getElementById('btn-wt-h-minus')?.addEventListener('click', () => { wtTempHeight = Math.max(100, wtTempHeight - 1); syncHeightPickerUI(); });
+      document.getElementById('btn-wt-h-plus')?.addEventListener('click', () => { wtTempHeight = Math.min(230, wtTempHeight + 1); syncHeightPickerUI(); });
+      document.getElementById('wt-h-slider')?.addEventListener('input', (e) => { wtTempHeight = parseInt(e.target.value, 10) || 170; syncHeightPickerUI(); });
+      document.getElementById('btn-wt-h-cancel')?.addEventListener('click', () => closeModal('modal-weight-height'));
+      document.getElementById('btn-wt-h-ok')?.addEventListener('click', () => {
+        ensureWeightState();
+        state.weightHeightCm = wtTempHeight;
+        if (state.profile) state.profile.heightCm = wtTempHeight;
+        saveState();
+        closeModal('modal-weight-height');
+        renderWeightCard();
+        renderWeightScreen();
+        playTone('complete');
+        showToast('[ HEIGHT UPDATED ]', `Height set to ${wtTempHeight} cm.`, 'emerald');
+      });
+
+      renderWeightCard();
+
+      // ================= ORIGIN HEALTH STYLE STEP COUNTER ANALYTICS =================
+      let stepsActiveTab = 'day';
+      let stepsMainChartInst = null;
+      let stepsDailyCumChartInst = null;
+      let steps7dBarChartInst = null;
+      let sumDailyCumChartInst = null;
+      let sum7dBarChartInst = null;
+
+      function formatStepDateKey(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function addDaysStep(d, delta) {
+        const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        copy.setDate(copy.getDate() + delta);
+        return copy;
+      }
+
+      function formatShortStepDate(d) {
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function ensureTodayStepHistory(dateStr = getTodayStr()) {
+        if (!state.stepHistory || typeof state.stepHistory !== 'object') state.stepHistory = {};
+        if (!state.stepHistory[dateStr] || !Array.isArray(state.stepHistory[dateStr].hours)) {
+          const hrs = Array(24).fill(0);
+          const seedTotal = dateStr === getTodayStr() ? Math.max(0, Math.round(Number(state.dailySteps) || 0)) : 0;
+          if (seedTotal > 0) hrs[new Date().getHours()] = seedTotal;
+          state.stepHistory[dateStr] = { total: seedTotal, hours: hrs };
+        }
+        return state.stepHistory[dateStr];
+      }
+
+      function recordStepsDelta(delta) {
+        const d = Math.round(Number(delta) || 0);
+        const entry = ensureTodayStepHistory(getTodayStr());
+        const hr = new Date().getHours();
+        if (d > 0) {
+          entry.hours[hr] = (Number(entry.hours[hr]) || 0) + d;
+        } else if (d < 0) {
+          let rem = Math.abs(d);
+          for (let i = hr; i >= 0 && rem > 0; i--) {
+            const take = Math.min(rem, Number(entry.hours[i]) || 0);
+            entry.hours[i] = Math.max(0, (Number(entry.hours[i]) || 0) - take);
+            rem -= take;
+          }
+          for (let i = 23; i > hr && rem > 0; i--) {
+            const take = Math.min(rem, Number(entry.hours[i]) || 0);
+            entry.hours[i] = Math.max(0, (Number(entry.hours[i]) || 0) - take);
+            rem -= take;
+          }
+        }
+        entry.total = Math.max(0, Math.round(Number(state.dailySteps) || 0));
+      }
+
+      function finalizeStepDayForRollover(prevDateStr, newDateStr) {
+        if (!state.stepHistory || typeof state.stepHistory !== 'object') state.stepHistory = {};
+        if (prevDateStr) {
+          const prev = ensureTodayStepHistory(prevDateStr);
+          prev.total = Math.max(prev.total || 0, Math.round(Number(state.dailySteps) || 0));
+        }
+        state.stepHistory[newDateStr] = { total: 0, hours: Array(24).fill(0) };
+      }
+
+      function getStepsForDate(dateKey) {
+        if (dateKey === getTodayStr()) {
+          const entry = ensureTodayStepHistory(dateKey);
+          const cur = Math.max(0, Math.round(Number(state.dailySteps) || 0));
+          if (entry.total !== cur) {
+            const diff = cur - (entry.total || 0);
+            if (diff > 0) entry.hours[new Date().getHours()] = (entry.hours[new Date().getHours()] || 0) + diff;
+            entry.total = cur;
+          }
+          return cur;
+        }
+        return state.stepHistory && state.stepHistory[dateKey]
+          ? Math.max(0, Math.round(Number(state.stepHistory[dateKey].total) || 0))
+          : 0;
+      }
+
+      function getPriorRecordedStepEntries() {
+        const today = getTodayStr();
+        const hist = state.stepHistory || {};
+        return Object.keys(hist)
+          .filter(k => k < today && hist[k] && (Number(hist[k].total) || 0) > 0)
+          .map(k => ({ key: k, total: Number(hist[k].total) || 0, hours: Array.isArray(hist[k].hours) ? hist[k].hours : Array(24).fill(0) }));
+      }
+
+      function getComparisonPhrase(cur, prev, prefix) {
+        if (prev <= 0 && cur <= 0) return `${prefix} has no recorded steps yet.`;
+        if (prev <= 0) return `${prefix} is higher than the previous period.`;
+        const ratio = cur / prev;
+        if (ratio < 0.92) return `${prefix} is less than usual.`;
+        if (ratio > 1.08) return `${prefix} is more than usual.`;
+        return `${prefix} is about the same as usual.`;
+      }
+
+      function getGoalLineAnnotationPlugin(goalVal, labelColor) {
+        return {
+          id: 'stepGoalLinePlugin',
+          afterDatasetsDraw(chart) {
+            if (!goalVal || goalVal <= 0) return;
+            const { ctx, chartArea, scales } = chart;
+            if (!chartArea || !scales.y) return;
+            const yPos = scales.y.getPixelForValue(goalVal);
+            if (yPos < chartArea.top - 2 || yPos > chartArea.bottom + 2) return;
+            ctx.save();
+            ctx.strokeStyle = labelColor || 'rgba(56, 189, 248, 0.72)';
+            ctx.lineWidth = 1.25;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(chartArea.left, yPos);
+            ctx.lineTo(chartArea.right, yPos);
+            ctx.stroke();
+            ctx.restore();
+          }
+        };
+      }
+
+      function getLollipopDotPlugin() {
+        return {
+          id: 'stepLollipopDotPlugin',
+          afterDatasetsDraw(chart) {
+            const meta = chart.getDatasetMeta(0);
+            if (!meta || !meta.data) return;
+            const { ctx } = chart;
+            ctx.save();
+            meta.data.forEach((bar, idx) => {
+              const val = Number(chart.data.datasets[0].data[idx]) || 0;
+              if (val <= 0) return;
+              ctx.beginPath();
+              ctx.arc(bar.x, bar.y, bar.width > 12 ? 4.5 : 3.2, 0, Math.PI * 2);
+              ctx.fillStyle = '#38bdf8';
+              ctx.shadowColor = 'rgba(56, 189, 248, 0.85)';
+              ctx.shadowBlur = 7;
+              ctx.fill();
+            });
+            ctx.restore();
+          }
+        };
+      }
+
+      function renderStepsMainChart() {
+        const canvas = document.getElementById('steps-main-chart');
+        if (!canvas || typeof Chart === 'undefined') return;
+        const today = new Date();
+        const goal = Math.max(1000, Math.round(Number(state.stepGoal) || 8000));
+        const todaySteps = getStepsForDate(getTodayStr());
+
+        let labels = [];
+        let values = [];
+        let heroLabel = 'Total';
+        let heroValue = todaySteps;
+        let heroSub = 'Today';
+        let showGoalLine = false;
+        let maxBarThick = 8;
+
+        if (stepsActiveTab === 'day') {
+          const entry = ensureTodayStepHistory(getTodayStr());
+          labels = Array.from({ length: 24 }, (_, i) => (i % 6 === 0 ? String(i) : ''));
+          values = Array.from({ length: 24 }, (_, i) => Math.max(0, Math.round(Number(entry.hours[i]) || 0)));
+          heroLabel = 'Total';
+          heroValue = todaySteps;
+          heroSub = 'Today';
+          showGoalLine = false;
+          maxBarThick = 8;
+        } else if (stepsActiveTab === 'week') {
+          const days = [];
+          for (let i = 6; i >= 0; i--) {
+            const d = addDaysStep(today, -i);
+            const k = formatStepDateKey(d);
+            days.push({ d, v: getStepsForDate(k) });
+          }
+          labels = days.map(x => x.d.toLocaleDateString('en-US', { weekday: 'short' }));
+          values = days.map(x => x.v);
+          const sum = values.reduce((a, b) => a + b, 0);
+          heroLabel = 'Daily average';
+          heroValue = Math.round(sum / 7);
+          heroSub = `${formatShortStepDate(days[0].d)} – ${formatShortStepDate(days[6].d)}`;
+          showGoalLine = true;
+          maxBarThick = 12;
+        } else if (stepsActiveTab === 'month') {
+          const days = [];
+          for (let i = 29; i >= 0; i--) {
+            const d = addDaysStep(today, -i);
+            const k = formatStepDateKey(d);
+            days.push({ d, v: getStepsForDate(k) });
+          }
+          labels = days.map((x, idx) => (x.d.getDate() === 7 || x.d.getDate() === 14 || x.d.getDate() === 21 || x.d.getDate() === 28 || idx === 29) ? String(x.d.getDate()) : '');
+          values = days.map(x => x.v);
+          const activeDays = values.filter(v => v > 0);
+          heroLabel = 'Daily average';
+          heroValue = activeDays.length ? Math.round(activeDays.reduce((a, b) => a + b, 0) / activeDays.length) : 0;
+          heroSub = `${formatShortStepDate(days[0].d)} – ${formatShortStepDate(days[29].d)}`;
+          showGoalLine = true;
+          maxBarThick = 6;
+        } else {
+          // Year: last 12 months
+          const months = [];
+          for (let i = 11; i >= 0; i--) {
+            const ref = new Date(today.getFullYear(), today.getMonth() - i, 1);
+            const y = ref.getFullYear();
+            const m = ref.getMonth();
+            const prefix = `${y}-${String(m + 1).padStart(2, '0')}-`;
+            const keys = Object.keys(state.stepHistory || {}).filter(k => k.startsWith(prefix));
+            let vals = keys.map(k => getStepsForDate(k)).filter(v => v > 0);
+            if (y === today.getFullYear() && m === today.getMonth() && todaySteps > 0 && !keys.includes(getTodayStr())) {
+              vals.push(todaySteps);
+            }
+            const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+            months.push({ label: String(m + 1), ref, avg });
+          }
+          labels = months.map(x => x.label);
+          values = months.map(x => x.avg);
+          const activeM = values.filter(v => v > 0);
+          heroLabel = 'Daily average';
+          heroValue = activeM.length ? Math.round(activeM.reduce((a, b) => a + b, 0) / activeM.length) : 0;
+          const startStr = months[0].ref.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+          const endStr = months[11].ref.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+          heroSub = `${startStr} – ${endStr}`;
+          showGoalLine = true;
+          maxBarThick = 11;
+        }
+
+        document.getElementById('steps-hero-label').textContent = heroLabel;
+        document.getElementById('steps-hero-value').textContent = heroValue.toLocaleString();
+        document.getElementById('steps-hero-subtitle').textContent = heroSub;
+
+        const pct = Math.min(100, Math.round((todaySteps / goal) * 100));
+        document.getElementById('steps-hero-goal-val').textContent = goal.toLocaleString();
+        document.getElementById('steps-hero-goal-pct').textContent = `Progress ${pct}%`;
+        const arc = document.getElementById('steps-goal-ring-arc');
+        if (arc) {
+          const circ = 2 * Math.PI * 14;
+          arc.setAttribute('stroke-dasharray', circ.toFixed(2));
+          arc.setAttribute('stroke-dashoffset', (circ * (1 - pct / 100)).toFixed(2));
+        }
+
+        const goalBtn = document.getElementById('btn-steps-edit-goal');
+        if (goalBtn) goalBtn.classList.toggle('hidden', stepsActiveTab !== 'day');
+
+        const maxData = Math.max(...values, showGoalLine ? goal * 1.1 : 1000);
+        const yMax = showGoalLine
+          ? Math.ceil(maxData / 5000) * 5000
+          : Math.max(1000, Math.ceil(maxData / 500) * 500);
+
+        if (stepsMainChartInst) { stepsMainChartInst.destroy(); stepsMainChartInst = null; }
+        stepsMainChartInst = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              data: values,
+              backgroundColor: 'rgba(56, 189, 248, 0.28)',
+              borderColor: 'rgba(56, 189, 248, 0.45)',
+              borderWidth: 0,
+              borderRadius: 6,
+              borderSkipped: false,
+              maxBarThickness: maxBarThick
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 280 },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.96)',
+                borderColor: 'rgba(56, 189, 248, 0.45)',
+                borderWidth: 1,
+                titleColor: '#94a3b8',
+                bodyColor: '#f8fafc',
+                callbacks: {
+                  title: (items) => {
+                    if (!items.length) return '';
+                    const idx = items[0].dataIndex;
+                    if (stepsActiveTab === 'day') return `${String(idx).padStart(2, '0')}:00`;
+                    return items[0].label || `Day ${idx + 1}`;
+                  },
+                  label: (item) => `${(Number(item.raw) || 0).toLocaleString()} steps`
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: 'rgba(148, 163, 184, 0.08)' },
+                ticks: { color: '#94a3b8', font: { size: 10 }, maxRotation: 0, autoSkip: false }
+              },
+              y: {
+                position: 'right',
+                min: 0,
+                max: yMax,
+                grid: { color: 'rgba(148, 163, 184, 0.12)' },
+                ticks: {
+                  color: '#94a3b8',
+                  font: { size: 10 },
+                  maxTicksLimit: 4,
+                  callback: (v) => Number(v).toLocaleString()
+                }
+              }
+            }
+          },
+          plugins: showGoalLine
+            ? [getGoalLineAnnotationPlugin(goal, 'rgba(56, 189, 248, 0.72)'), getLollipopDotPlugin()]
+            : [getLollipopDotPlugin()]
+        });
+      }
+
+      function computeCumulativeSeries() {
+        const entry = ensureTodayStepHistory(getTodayStr());
+        const nowHr = new Date().getHours();
+        const todayCum = [];
+        let running = 0;
+        for (let i = 0; i < 24; i++) {
+          running += Math.max(0, Math.round(Number(entry.hours[i]) || 0));
+          todayCum.push(i <= nowHr ? running : null);
+        }
+        const prior = getPriorRecordedStepEntries();
+        const avgCum = [];
+        if (prior.length > 0) {
+          let avgRun = 0;
+          for (let i = 0; i < 24; i++) {
+            const hrSum = prior.reduce((acc, p) => acc + Math.max(0, Number(p.hours[i]) || 0), 0);
+            avgRun += Math.round(hrSum / prior.length);
+            avgCum.push(avgRun);
+          }
+        }
+        const avgTotal = prior.length > 0
+          ? Math.round(prior.reduce((acc, p) => acc + p.total, 0) / prior.length)
+          : 0;
+        return { todaySteps: getStepsForDate(getTodayStr()), avgTotal, todayCum, avgCum, hasPrior: prior.length > 0 };
+      }
+
+      function renderCumulativeChart(canvasId, prevInst) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas || typeof Chart === 'undefined') return null;
+        if (prevInst) { prevInst.destroy(); }
+        const data = computeCumulativeSeries();
+        const labels = Array.from({ length: 24 }, (_, i) => i === 0 ? '00:00' : (i === 23 ? '23:00' : ''));
+        const datasets = [];
+        if (data.hasPrior) {
+          datasets.push({
+            label: 'Average',
+            data: data.avgCum,
+            borderColor: 'rgba(148, 163, 184, 0.78)',
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            pointRadius: (ctx) => ctx.dataIndex === 23 ? 3.5 : 0,
+            pointBackgroundColor: '#94a3b8',
+            tension: 0.25,
+            spanGaps: true
+          });
+        }
+        const lastIdx = Math.max(0, Math.min(23, new Date().getHours()));
+        datasets.push({
+          label: 'Today',
+          data: data.todayCum,
+          borderColor: '#38bdf8',
+          backgroundColor: 'rgba(56, 189, 248, 0.12)',
+          fill: true,
+          borderWidth: 2.5,
+          pointRadius: (ctx) => ctx.dataIndex === lastIdx ? 4 : 0,
+          pointBackgroundColor: '#38bdf8',
+          tension: 0.25,
+          spanGaps: false
+        });
+        return new Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: { labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 240 },
+            plugins: { legend: { display: false } },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: '#94a3b8', font: { size: 10 }, maxRotation: 0, autoSkip: false }
+              },
+              y: {
+                position: 'right',
+                beginAtZero: true,
+                grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                ticks: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+      function render7dBarChart(canvasId, prevInst) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas || typeof Chart === 'undefined') return { inst: null, avg: 0 };
+        if (prevInst) { prevInst.destroy(); }
+        const today = new Date();
+        const labels = [];
+        const values = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = addDaysStep(today, -i);
+          labels.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
+          values.push(getStepsForDate(formatStepDateKey(d)));
+        }
+        const avg = Math.round(values.reduce((a, b) => a + b, 0) / 7);
+        const inst = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              data: values,
+              backgroundColor: 'rgba(148, 163, 184, 0.28)',
+              borderRadius: 4,
+              maxBarThickness: 18
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 240 },
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+              y: { beginAtZero: true, display: false }
+            }
+          },
+          plugins: [getGoalLineAnnotationPlugin(avg, '#38bdf8')]
+        });
+        return { inst, avg };
+      }
+
+      function setCompareBar(valId, barId, val, otherVal, labelText) {
+        const vEl = document.getElementById(valId);
+        const bEl = document.getElementById(barId);
+        if (vEl) vEl.textContent = Math.round(val).toLocaleString();
+        if (bEl) {
+          bEl.textContent = labelText;
+          const maxV = Math.max(val, otherVal, 1);
+          const pct = val > 0 ? Math.max(24, Math.round((val / maxV) * 100)) : 24;
+          bEl.style.width = `${pct}%`;
+        }
+      }
+
+      function renderStepsAnalyticsScreen() {
+        document.querySelectorAll('.steps-tab-btn').forEach(btn => {
+          const active = btn.dataset.stepTab === stepsActiveTab;
+          btn.className = active
+            ? 'steps-tab-btn py-1.5 rounded-full text-xs font-extrabold transition bg-cyan-500/20 text-cyan-200 border border-cyan-400/40'
+            : 'steps-tab-btn py-1.5 rounded-full text-xs font-bold transition text-slate-400 hover:text-white border border-transparent';
+        });
+        renderStepsMainChart();
+
+        const cumData = computeCumulativeSeries();
+        const dailyHl = cumData.hasPrior
+          ? getComparisonPhrase(cumData.todaySteps, cumData.avgTotal, 'So far today, your Steps data')
+          : 'Keep tracking to compare today with your usual average.';
+        document.getElementById('steps-daily-headline').textContent = dailyHl;
+        document.getElementById('steps-daily-today-val').textContent = cumData.todaySteps.toLocaleString();
+        document.getElementById('steps-daily-avg-val').textContent = cumData.avgTotal.toLocaleString();
+        stepsDailyCumChartInst = renderCumulativeChart('steps-daily-cum-chart', stepsDailyCumChartInst);
+
+        const r7 = render7dBarChart('steps-7d-bar-chart', steps7dBarChartInst);
+        steps7dBarChartInst = r7.inst;
+        document.getElementById('steps-7d-avg-val').textContent = r7.avg.toLocaleString();
+        document.getElementById('steps-7d-headline').textContent = `For the past 7 days, your daily average step count is ${r7.avg.toLocaleString()} steps.`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderStepSummaryScreen() {
+        const cumData = computeCumulativeSeries();
+        const dailyHl = cumData.hasPrior
+          ? getComparisonPhrase(cumData.todaySteps, cumData.avgTotal, 'So far today, your Steps data')
+          : 'Keep tracking to compare today with your usual average.';
+        document.getElementById('sum-daily-headline').textContent = dailyHl;
+        document.getElementById('sum-daily-today-val').textContent = cumData.todaySteps.toLocaleString();
+        document.getElementById('sum-daily-avg-val').textContent = cumData.avgTotal.toLocaleString();
+        sumDailyCumChartInst = renderCumulativeChart('sum-daily-cum-chart', sumDailyCumChartInst);
+
+        const r7 = render7dBarChart('sum-7d-bar-chart', sum7dBarChartInst);
+        sum7dBarChartInst = r7.inst;
+        document.getElementById('sum-7d-avg-val').textContent = r7.avg.toLocaleString();
+        document.getElementById('sum-7d-headline').textContent = `For the past 7 days, your daily average step count is ${r7.avg.toLocaleString()} steps.`;
+
+        const today = new Date();
+        // This week (past 7 days) vs Last week (days 7..13 ago)
+        let thisW = 0, lastW = 0;
+        for (let i = 0; i < 7; i++) {
+          thisW += getStepsForDate(formatStepDateKey(addDaysStep(today, -i)));
+          lastW += getStepsForDate(formatStepDateKey(addDaysStep(today, -i - 7)));
+        }
+        const thisWAvg = Math.round(thisW / 7);
+        const lastWAvg = Math.round(lastW / 7);
+        document.getElementById('sum-week-headline').textContent = lastWAvg > 0
+          ? `Your daily average Steps this week is ${thisWAvg < lastWAvg ? 'less than' : thisWAvg > lastWAvg ? 'more than' : 'similar to'} last week.`
+          : 'Keep tracking through next week to compare weekly averages.';
+        setCompareBar('sum-this-week-val', 'sum-this-week-bar', thisWAvg, lastWAvg, 'This week');
+        setCompareBar('sum-last-week-val', 'sum-last-week-bar', lastWAvg, thisWAvg, 'Last week');
+
+        // This month vs Last month
+        const thisMName = today.toLocaleDateString('en-US', { month: 'long' });
+        const lastMDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+        const lastMName = lastMDate.toLocaleDateString('en-US', { month: 'long' });
+        const thisMPrefix = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-`;
+        const lastMPrefix = `${lastMDate.getFullYear()}-${String(lastMDate.getMonth() + 1).padStart(2, '0')}-`;
+        const calcPrefixAvg = (prefix, includeToday) => {
+          const keys = Object.keys(state.stepHistory || {}).filter(k => k.startsWith(prefix));
+          const vals = keys.map(k => getStepsForDate(k)).filter(v => v > 0);
+          if (includeToday && getStepsForDate(getTodayStr()) > 0 && !keys.includes(getTodayStr())) vals.push(getStepsForDate(getTodayStr()));
+          return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+        };
+        const thisMAvg = calcPrefixAvg(thisMPrefix, true);
+        const lastMAvg = calcPrefixAvg(lastMPrefix, false);
+        document.getElementById('sum-month-headline').textContent = lastMAvg > 0
+          ? `Your daily average Steps this month is ${thisMAvg < lastMAvg ? 'less than' : thisMAvg > lastMAvg ? 'more than' : 'similar to'} last month.`
+          : 'Keep tracking across months to compare monthly averages.';
+        setCompareBar('sum-this-month-val', 'sum-this-month-bar', thisMAvg, lastMAvg, thisMName);
+        setCompareBar('sum-last-month-val', 'sum-last-month-bar', lastMAvg, thisMAvg, lastMName);
+
+        // This year vs Last year
+        const thisY = String(today.getFullYear());
+        const lastY = String(today.getFullYear() - 1);
+        const thisYAvg = calcPrefixAvg(`${thisY}-`, true);
+        const lastYAvg = calcPrefixAvg(`${lastY}-`, false);
+        document.getElementById('sum-year-headline').textContent = lastYAvg > 0
+          ? `So far this year, your average daily Steps is ${thisYAvg < lastYAvg ? 'less than' : thisYAvg > lastYAvg ? 'more than' : 'similar to'} last year.`
+          : 'Your yearly step average updates automatically as you log days.';
+        setCompareBar('sum-this-year-val', 'sum-this-year-bar', thisYAvg, lastYAvg, thisY);
+        setCompareBar('sum-last-year-val', 'sum-last-year-bar', lastYAvg, thisYAvg, lastY);
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function openStepsAnalyticsScreen() {
+        if (hasNativeStepChip()) syncNativeHardwareSteps(false);
+        ensureTodayStepHistory(getTodayStr());
+        openModal('modal-steps-analytics');
+        setTimeout(renderStepsAnalyticsScreen, 30);
+      }
+
+      function openStepGoalDialog() {
+        const inp = document.getElementById('input-step-goal');
+        if (inp) inp.value = Math.max(1000, Math.round(Number(state.stepGoal) || 8000));
+        openModal('modal-step-goal');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // === NATIVE HARDWARE STEP COUNTER (Sensor.TYPE_STEP_COUNTER) ===
+      function hasNativeStepChip() {
+        return !!(window.AscendStepCounter && typeof window.AscendStepCounter.isSupported === 'function' && window.AscendStepCounter.isSupported());
+      }
+
+      function updateStepSensorChipUi() {
+        const badge = document.getElementById('step-sensor-badge');
+        const modeLabel = document.getElementById('step-sensor-mode-label');
+        if (!hasNativeStepChip()) return;
+        const permitted = typeof window.AscendStepCounter.hasPermission === 'function' && window.AscendStepCounter.hasPermission();
+        if (permitted) {
+          if (badge && !stepSensorActive) {
+            badge.textContent = 'HW CHIP';
+            badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50';
+          }
+          if (modeLabel) modeLabel.textContent = 'Hardware Step Counter (Screen-Off Sync)';
+        } else {
+          if (modeLabel) modeLabel.textContent = 'Allow Physical Activity for Screen-Off Sync';
+        }
+      }
+
+      let hwStepPollTimer = null;
+      function syncNativeHardwareSteps(showSyncToast = false) {
+        if (!hasNativeStepChip()) return 0;
+        try {
+          if (typeof window.AscendStepCounter.hasPermission === 'function' && !window.AscendStepCounter.hasPermission()) {
+            updateStepSensorChipUi();
+            return 0;
+          }
+          window.AscendStepCounter.startListening();
+          const delta = Number(window.AscendStepCounter.consumeDelta()) || 0;
+          if (delta > 0) {
+            state.dailySteps = (Number(state.dailySteps) || 0) + delta;
+            recordStepsDelta(delta);
+            syncWalkingQuestFromSteps();
+            saveState();
+            renderTracker();
+            renderQuests();
+            if (!document.getElementById('modal-steps-analytics').classList.contains('hidden')) {
+              renderStepsAnalyticsScreen();
+            }
+            if (showSyncToast) {
+              showToast('[ HARDWARE STEPS SYNCED ]', `+${delta.toLocaleString()} steps added from phone sensor chip.`, 'emerald');
+            }
+          }
+          updateStepSensorChipUi();
+          return delta;
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      // Auto-sync on startup, foreground resume, and light foreground polling
+      setTimeout(() => {
+        if (hasNativeStepChip()) {
+          syncNativeHardwareSteps(true);
+          updateStepSensorChipUi();
+          if (!hwStepPollTimer) {
+            hwStepPollTimer = setInterval(() => {
+              if (!document.hidden) syncNativeHardwareSteps(false);
+            }, 4000);
+          }
+        }
+      }, 1200);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && hasNativeStepChip()) {
+          syncNativeHardwareSteps(true);
+        }
+      });
+
+      const cardStepSensor = document.getElementById('card-step-sensor');
+      if (cardStepSensor) {
+        cardStepSensor.addEventListener('click', (e) => {
+          if (e.target.closest('button, input, select, textarea, a')) return;
+          openStepsAnalyticsScreen();
+        });
+        cardStepSensor.addEventListener('keydown', (e) => {
+          if (e.target !== cardStepSensor) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openStepsAnalyticsScreen();
+          }
+        });
+      }
+      const btnStepsClose = document.getElementById('btn-steps-close');
+      if (btnStepsClose) btnStepsClose.addEventListener('click', () => closeModal('modal-steps-analytics'));
+
+      document.querySelectorAll('.steps-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stepsActiveTab = btn.dataset.stepTab || 'day';
+          playTone('click');
+          renderStepsAnalyticsScreen();
+        });
+      });
+
+      const btnViewSummary = document.getElementById('btn-steps-view-summary');
+      if (btnViewSummary) btnViewSummary.addEventListener('click', () => {
+        openModal('modal-step-summary');
+        setTimeout(renderStepSummaryScreen, 30);
+      });
+      const btnSummaryClose = document.getElementById('btn-steps-summary-close');
+      if (btnSummaryClose) btnSummaryClose.addEventListener('click', () => closeModal('modal-step-summary'));
+
+      const btnAboutToggle = document.getElementById('btn-steps-about-toggle');
+      if (btnAboutToggle) btnAboutToggle.addEventListener('click', () => {
+        const more = document.getElementById('steps-about-more');
+        if (!more) return;
+        const hidden = more.classList.toggle('hidden');
+        btnAboutToggle.textContent = hidden ? 'View more' : 'View less';
+      });
+
+      const btnEditGoal = document.getElementById('btn-steps-edit-goal');
+      if (btnEditGoal) btnEditGoal.addEventListener('click', openStepGoalDialog);
+      const btnQuickGoal = document.getElementById('btn-steps-quick-goal');
+      if (btnQuickGoal) btnQuickGoal.addEventListener('click', openStepGoalDialog);
+      const btnGoalClose = document.getElementById('btn-step-goal-close');
+      if (btnGoalClose) btnGoalClose.addEventListener('click', () => closeModal('modal-step-goal'));
+      const btnGoalCancel = document.getElementById('btn-step-goal-cancel');
+      if (btnGoalCancel) btnGoalCancel.addEventListener('click', () => closeModal('modal-step-goal'));
+      document.querySelectorAll('.step-goal-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('input-step-goal');
+          if (inp) inp.value = btn.dataset.goalPreset;
+        });
+      });
+      const btnGoalSave = document.getElementById('btn-step-goal-save');
+      if (btnGoalSave) btnGoalSave.addEventListener('click', () => {
+        const inp = document.getElementById('input-step-goal');
+        const val = Math.max(1000, Math.min(50000, Math.round(Number(inp ? inp.value : 8000) || 8000)));
+        state.stepGoal = val;
+        saveState();
+        closeModal('modal-step-goal');
+        renderTracker();
+        if (!document.getElementById('modal-steps-analytics').classList.contains('hidden')) renderStepsAnalyticsScreen();
+        showToast('[ STEP GOAL UPDATED ]', `Daily goal set to ${val.toLocaleString()} steps.`, 'cyan');
+      });
+
     })();
   
       // Keep main content cleanly below the permanently fixed top header bar
