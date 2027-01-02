@@ -1142,6 +1142,19 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Set Android APK version (v1.0.2)
+        run: |
+          node << 'EOF'
+            const fs = require("fs");
+            const gradlePath = "android/app/build.gradle";
+            if (!fs.existsSync(gradlePath)) { console.log("build.gradle not found"); process.exit(1); }
+            let gradle = fs.readFileSync(gradlePath, "utf8");
+            gradle = gradle.replace(/versionCode\s+\d+/, "versionCode 3");
+            gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "1.0.2"');
+            fs.writeFileSync(gradlePath, gradle, "utf8");
+            console.log("Updated Android APK version to v1.0.2 (versionCode 3).");
+          EOF
+
       - name: Build Android APK
         run: |
           cd android
