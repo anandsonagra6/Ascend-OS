@@ -4558,8 +4558,6 @@
         selectedExerciseEnv = (state.profile && state.profile.workoutType === 'gym') ? 'gym' : 'home';
         syncNqEnvButtons();
         populateExerciseSelect();
-        const mandatoryEl = document.getElementById('nq-mandatory');
-        if (mandatoryEl) mandatoryEl.checked = false;
         openModal('modal-add-quest');
       });
       const EXERCISE_CATALOG = [
