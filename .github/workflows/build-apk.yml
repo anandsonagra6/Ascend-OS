@@ -880,6 +880,7 @@ jobs:
                         int threads = Math.max(2, Math.min(6, cores / 2));
                         java.util.List<String> cmd = new java.util.ArrayList<>();
                         cmd.add(bin.getAbsolutePath());
+                        cmd.add("cli");
                         cmd.add("-m"); cmd.add(modelFile.getAbsolutePath());
                         if (systemPrompt != null && !systemPrompt.trim().isEmpty()) {
                             cmd.add("-sys"); cmd.add(systemPrompt.trim());
@@ -1651,11 +1652,16 @@ jobs:
             -DGGML_OPENMP=OFF \
             -DLLAMA_BUILD_TESTS=OFF \
             -DLLAMA_BUILD_EXAMPLES=OFF \
-            -DLLAMA_BUILD_SERVER=OFF \
+            -DLLAMA_BUILD_SERVER=ON \
             -DLLAMA_BUILD_TOOLS=ON
-          cmake --build /tmp/llama-cpp-build --target llama-cli -j"$(nproc)"
+          cmake --build /tmp/llama-cpp-build --target llama-app -j"$(nproc)"
+          LLAMA_BIN="/tmp/llama-cpp-build/bin/llama"
+          if [ ! -f "$LLAMA_BIN" ]; then
+            LLAMA_BIN=$(find /tmp/llama-cpp-build/bin -maxdepth 1 -type f \( -name "llama" -o -name "llama-app" -o -name "llama-cli" \) | head -n 1)
+          fi
+          test -f "$LLAMA_BIN"
           mkdir -p android/app/src/main/jniLibs/arm64-v8a
-          cp -f /tmp/llama-cpp-build/bin/llama-cli android/app/src/main/jniLibs/arm64-v8a/libascend_llama.so
+          cp -f "$LLAMA_BIN" android/app/src/main/jniLibs/arm64-v8a/libascend_llama.so
           chmod +x android/app/src/main/jniLibs/arm64-v8a/libascend_llama.so
           ls -lh android/app/src/main/jniLibs/arm64-v8a/libascend_llama.so
 
