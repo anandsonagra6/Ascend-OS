@@ -414,6 +414,118 @@
     }
 
   </style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    .rprog-dd { position: relative; }
+    .rprog-dd-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 8px 12px; border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #e2e8f0; font-size: 11px; font-weight: 800; letter-spacing: 0.02em;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+    }
+    .rprog-dd.open .rprog-dd-btn {
+      border-color: rgba(34, 211, 238, 0.8);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.22);
+      color: #67e8f9;
+    }
+    .rprog-dd-chevron { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); flex-shrink: 0; }
+    .rprog-dd.open .rprog-dd-chevron { transform: rotate(180deg); }
+    .rprog-dd-label-wrap { display: inline-block; overflow: hidden; height: 16px; line-height: 16px; }
+    .rprog-dd-label { display: inline-block; }
+    .rprog-dd-label.roll-up { animation: rprogRollUp 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes rprogRollUp {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .rprog-dd-menu {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 40;
+      overflow: hidden; border-radius: 16px;
+      background: rgba(10, 16, 32, 0.98);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.6);
+      max-height: 0; opacity: 0; pointer-events: none;
+      transform: translateY(-10px) scaleY(0.92);
+      transform-origin: top center;
+      transition: max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.24s ease,
+                  transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rprog-dd.open .rprog-dd-menu {
+      max-height: 240px; opacity: 1; pointer-events: auto;
+      transform: translateY(0) scaleY(1);
+    }
+    .rprog-dd-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 12px; font-size: 11px; font-weight: 700; color: #94a3b8;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .rprog-dd-item:hover { background: rgba(34, 211, 238, 0.1); color: #f8fafc; }
+    .rprog-dd-item.active { background: rgba(34, 211, 238, 0.18); color: #67e8f9; font-weight: 800; }
+    .rprog-canvas-wrap.anim-slide { animation: rprogCanvasSlide 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes rprogCanvasSlide {
+      0% { opacity: 0.25; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .ascend-dark-map { background: #0a1020 !important; }
+    .ascend-dark-map .leaflet-control-attribution {
+      background: rgba(6, 9, 19, 0.72) !important;
+      color: #94a3b8 !important;
+      font-size: 9px !important;
+      padding: 1px 6px !important;
+      border-radius: 6px 0 0 0 !important;
+    }
+    .ascend-dark-map .leaflet-control-attribution a { color: #67e8f9 !important; }
+    .ascend-live-dot-wrap { position: relative; width: 22px; height: 22px; }
+    .ascend-live-dot-pulse {
+      position: absolute; inset: 0; border-radius: 9999px;
+      background: rgba(34, 211, 238, 0.38);
+      animation: ascendGpsPulse 1.8s ease-out infinite;
+    }
+    .ascend-live-dot-core {
+      position: absolute; left: 4px; top: 4px; width: 14px; height: 14px; border-radius: 9999px;
+      background: #22d3ee; border: 2.5px solid #060913;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.9);
+    }
+    @keyframes ascendGpsPulse {
+      0% { transform: scale(0.75); opacity: 0.9; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+    .oh-wheel-wrap { position: relative; height: 180px; overflow: hidden; }
+    .oh-wheel {
+      height: 100%; overflow-y: scroll; scroll-snap-type: y mandatory;
+      scrollbar-width: none; -ms-overflow-style: none; padding: 68px 0;
+    }
+    .oh-wheel::-webkit-scrollbar { display: none; }
+    .oh-wheel-item {
+      height: 44px; line-height: 44px; scroll-snap-align: center;
+      text-align: center; font-size: 15px; font-weight: 600; color: rgba(148,163,184,0.52);
+      transition: all 0.14s ease; user-select: none; cursor: pointer;
+    }
+    .oh-wheel-item.active { font-size: 21px; font-weight: 900; color: #ffffff; transform: scale(1.04); }
+    .oh-wheel-highlight {
+      position: absolute; left: 8px; right: 8px; top: 68px; height: 44px;
+      border-top: 1px solid rgba(56,189,248,0.35); border-bottom: 1px solid rgba(56,189,248,0.35);
+      background: rgba(56,189,248,0.06); border-radius: 12px; pointer-events: none;
+    }
+    .oh-wheel-fade {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(to bottom, #0d1426 0%, rgba(13,20,38,0) 28%, rgba(13,20,38,0) 72%, #0d1426 100%);
+    }
+    .leaflet-container { background: #0b1120 !important; font-family: inherit; }
+    html, body, body * {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input, textarea, select, [contenteditable="true"] {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default !important;
+    }
+  </style>
 </head>
 <body class="system-bg text-slate-100 pb-24 md:pb-10">
 
@@ -677,7 +789,7 @@
       <!-- Two Main Live Trackers -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <!-- Live GPS Run / Walk Tracker -->
-        <div class="hud-panel rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div id="card-gps-tracker" role="button" tabindex="0" class="hud-panel rounded-2xl p-5 flex flex-col justify-between gap-4 cursor-pointer hover:border-cyan-400/50 transition">
           <div>
             <div class="flex items-center justify-between gap-2">
               <div class="text-cyan-400 text-xs font-extrabold hud-title glow-text-cyan flex items-center gap-2">
@@ -2525,6 +2637,534 @@
     </div>
   </div>
 
+
+  <!-- ==================== ORIGIN HEALTH STYLE OUTDOOR / INDOOR RUN HUB ==================== -->
+  <div id="modal-run-hub" class="hidden fixed inset-0 z-[82] bg-[#060913] overflow-y-auto">
+    <div class="max-w-lg mx-auto min-h-screen flex flex-col pb-12">
+      <div class="sticky top-0 z-20 flex items-center gap-2 px-4 py-3.5 bg-[#060913]/95 backdrop-blur border-b border-cyan-500/15">
+        <button id="btn-run-hub-close" type="button" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-200 hover:bg-slate-800/80" aria-label="Back">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-1 p-1 rounded-full bg-slate-900/90 border border-slate-800">
+          <button type="button" data-run-mode="outdoor" class="run-mode-tab px-4 py-1.5 rounded-full text-xs font-extrabold transition bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">Outdoor run</button>
+          <button type="button" data-run-mode="indoor" class="run-mode-tab px-4 py-1.5 rounded-full text-xs font-bold transition text-slate-400 hover:text-white border border-transparent">Indoor run</button>
+        </div>
+      </div>
+
+      <div class="px-5 pt-4 space-y-4">
+        <!-- Total data summary -->
+        <div>
+          <div class="text-xs font-semibold text-slate-400">Total data</div>
+          <div class="flex items-baseline gap-4 mt-1">
+            <div><span id="run-hub-total-km" class="text-3xl font-mono font-black text-white">0.00</span> <span class="text-xs font-semibold text-slate-400">km</span></div>
+            <div><span id="run-hub-total-kcal" class="text-3xl font-mono font-black text-amber-300">0</span> <span class="text-xs font-semibold text-slate-400">kcal</span></div>
+          </div>
+        </div>
+
+        <!-- Latest route card / hero -->
+        <div id="run-hub-latest-card" role="button" tabindex="0" class="rounded-3xl bg-[#0b1120] border border-cyan-500/20 p-4 cursor-pointer hover:border-cyan-400/45 transition">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+            <span id="run-hub-latest-date">No runs recorded yet</span>
+            <span id="run-hub-latest-km" class="font-mono font-bold text-cyan-300">Tap GO to start</span>
+          </div>
+          <div id="run-hub-latest-map" class="h-[150px] rounded-2xl bg-slate-950/90 border border-slate-800/90 flex items-center justify-center overflow-hidden">
+            <span class="text-xs text-slate-500">Your GPS route preview will appear here</span>
+          </div>
+        </div>
+
+        <!-- Active Goal Pill -->
+        <div id="run-hub-goal-pill" class="hidden flex items-center justify-between px-3.5 py-2 rounded-2xl bg-cyan-500/10 border border-cyan-400/35 text-xs">
+          <span class="text-cyan-200 font-bold">Active goal: <span id="run-hub-goal-text" class="text-white"></span></span>
+          <button id="btn-run-clear-goal" type="button" class="text-slate-400 hover:text-white px-1.5 font-bold">×</button>
+        </div>
+
+        <!-- Center Action Row: Settings | GO | Set goal -->
+        <div class="flex items-center justify-around py-3">
+          <button id="btn-run-open-settings" type="button" class="flex flex-col items-center gap-1.5 text-slate-300 hover:text-cyan-200 transition">
+            <div class="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-700/90 flex items-center justify-center">
+              <i data-lucide="settings-2" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-bold">Settings</span>
+          </button>
+
+          <button id="btn-run-go" type="button" class="w-24 h-24 rounded-full bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-slate-950 text-2xl font-black tracking-wider shadow-[0_0_28px_rgba(34,211,238,0.45)] flex items-center justify-center transition">
+            GO
+          </button>
+
+          <button id="btn-run-open-goal" type="button" class="flex flex-col items-center gap-1.5 text-slate-300 hover:text-cyan-200 transition">
+            <div class="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-700/90 flex items-center justify-center">
+              <i data-lucide="flag" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-bold">Set goal</span>
+          </button>
+        </div>
+
+        <!-- Running Basics card -->
+        <div class="rounded-2xl bg-gradient-to-br from-emerald-500/15 to-cyan-500/10 border border-emerald-400/25 p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Running basics</div>
+            <div class="text-sm font-black text-white mt-0.5">Warm up 5 min &amp; keep a steady cadence</div>
+            <div class="text-[11px] text-slate-300 mt-1">Start easy for the first kilometer to reduce injury risk and build endurance.</div>
+          </div>
+          <i data-lucide="activity" class="w-8 h-8 text-emerald-300 shrink-0 opacity-80"></i>
+        </div>
+
+        <!-- Running Goal Progress (Chart / Graph + Days / Week / Month / Year) -->
+        <div class="rounded-2xl bg-[#0b1120] border border-cyan-500/25 p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-extrabold text-cyan-300 uppercase tracking-wider">Running Goal Progress</div>
+              <div id="run-perf-goal-summary" class="text-xs font-bold text-slate-300 mt-0.5">Set a goal in Set goal to track progress</div>
+            </div>
+          </div>
+
+          <!-- Animated Scroll-Down / Scroll-Up Selectors: View (Chart/Graph) & Range (Days/Week/Month/Year) -->
+          <div class="grid grid-cols-2 gap-2">
+            <div id="rprog-dd-view" class="rprog-dd">
+              <button id="btn-rprog-dd-view" type="button" class="rprog-dd-btn">
+                <span class="flex items-center gap-1.5">
+                  <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">View</span>
+                  <span class="rprog-dd-label-wrap"><span id="rprog-dd-view-label" class="rprog-dd-label text-cyan-200">Graph</span></span>
+                </span>
+                <i data-lucide="chevron-down" class="rprog-dd-chevron w-3.5 h-3.5 text-cyan-300"></i>
+              </button>
+              <div class="rprog-dd-menu">
+                <button type="button" data-rprog-view="chart" class="rprog-dd-item"><span>Chart (Bars)</span><span class="text-[10px] opacity-75">▮▮</span></button>
+                <button type="button" data-rprog-view="graph" class="rprog-dd-item active"><span>Graph (Line)</span><span class="text-[10px] opacity-75">∿</span></button>
+              </div>
+            </div>
+
+            <div id="rprog-dd-range" class="rprog-dd">
+              <button id="btn-rprog-dd-range" type="button" class="rprog-dd-btn">
+                <span class="flex items-center gap-1.5">
+                  <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Range</span>
+                  <span class="rprog-dd-label-wrap"><span id="rprog-dd-range-label" class="rprog-dd-label text-cyan-200">Days</span></span>
+                </span>
+                <i data-lucide="chevron-down" class="rprog-dd-chevron w-3.5 h-3.5 text-cyan-300"></i>
+              </button>
+              <div class="rprog-dd-menu">
+                <button type="button" data-rprog-tab="days" class="rprog-dd-item active"><span>Days</span><span class="text-[10px] opacity-70">14d</span></button>
+                <button type="button" data-rprog-tab="week" class="rprog-dd-item"><span>Week</span><span class="text-[10px] opacity-70">8w</span></button>
+                <button type="button" data-rprog-tab="month" class="rprog-dd-item"><span>Month</span><span class="text-[10px] opacity-70">12m</span></button>
+                <button type="button" data-rprog-tab="year" class="rprog-dd-item"><span>Year</span><span class="text-[10px] opacity-70">4y</span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Stat Benchmark Strip -->
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-2">
+              <div id="rprog-best-label" class="text-[10px] text-slate-400 font-semibold">Best</div>
+              <div id="rprog-best-time" class="text-sm font-mono font-black text-emerald-300 mt-0.5">--</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-2">
+              <div class="text-[10px] text-slate-400 font-semibold">Goal</div>
+              <div id="rprog-target-time" class="text-sm font-mono font-black text-white mt-0.5">--</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-2">
+              <div class="text-[10px] text-slate-400 font-semibold">Progress</div>
+              <div id="rprog-pct" class="text-sm font-mono font-black text-cyan-300 mt-0.5">0%</div>
+            </div>
+          </div>
+
+          <!-- Progress Bar + Gap Status -->
+          <div class="space-y-1">
+            <div class="w-full h-2 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
+              <div id="rprog-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="rprog-status-note" class="text-[11px] text-slate-400 text-center">Use Set goal above to choose your running goal.</div>
+          </div>
+
+          <!-- Progress Chart / Graph Canvas -->
+          <div id="rprog-canvas-wrap" class="rprog-canvas-wrap relative h-[180px] pt-1">
+            <canvas id="run-perf-progress-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Recent Runs History -->
+        <div class="space-y-2 pt-1">
+          <div class="text-xs font-extrabold text-slate-400 uppercase tracking-wider px-1">Recent runs</div>
+          <div id="run-hub-history-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SET GOAL BOTTOM SHEET ==================== -->
+  <div id="modal-run-goal" class="hidden fixed inset-0 z-[85] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#0d1426] border border-cyan-500/30 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-white">Set goal</h3>
+        <button id="btn-run-goal-close" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1 p-1 rounded-full bg-slate-900 border border-slate-800">
+        <button type="button" data-goal-tab="calories" class="run-goal-tab py-1.5 rounded-full text-[11px] font-extrabold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">Calories</button>
+        <button type="button" data-goal-tab="distance" class="run-goal-tab py-1.5 rounded-full text-[11px] font-bold text-slate-400 hover:text-white border border-transparent">Distance</button>
+        <button type="button" data-goal-tab="time" class="run-goal-tab py-1.5 rounded-full text-[11px] font-bold text-slate-400 hover:text-white border border-transparent">Time</button>
+        <button type="button" data-goal-tab="dist_time" class="run-goal-tab py-1.5 rounded-full text-[11px] font-bold text-slate-400 hover:text-white border border-transparent">Dist+Time</button>
+      </div>
+
+      <!-- Calories scrollable wheel picker (Origin Health style: icon only on selected row) -->
+      <div id="run-goal-panel-calories" class="py-1">
+        <div class="oh-wheel-wrap">
+          <div class="oh-wheel-highlight"></div>
+          <div id="wheel-rg-cal-icon" class="absolute left-7 top-[68px] h-[44px] flex items-center text-3xl pointer-events-none z-10 transition-transform duration-150">🍗</div>
+          <div id="wheel-rg-cal" class="oh-wheel pl-8"></div>
+          <div class="oh-wheel-fade"></div>
+        </div>
+      </div>
+
+      <!-- Distance scrollable wheel picker -->
+      <div id="run-goal-panel-distance" class="hidden py-1">
+        <div class="oh-wheel-wrap">
+          <div class="oh-wheel-highlight"></div>
+          <div id="wheel-rg-dist" class="oh-wheel"></div>
+          <div class="oh-wheel-fade"></div>
+        </div>
+      </div>
+
+      <!-- Time dual scrollable wheel pickers -->
+      <div id="run-goal-panel-time" class="hidden py-1">
+        <div class="grid grid-cols-2 gap-2">
+          <div class="oh-wheel-wrap">
+            <div class="oh-wheel-highlight"></div>
+            <div id="wheel-rg-hr" class="oh-wheel"></div>
+            <div class="oh-wheel-fade"></div>
+          </div>
+          <div class="oh-wheel-wrap">
+            <div class="oh-wheel-highlight"></div>
+            <div id="wheel-rg-min" class="oh-wheel"></div>
+            <div class="oh-wheel-fade"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dist + Time combined scrollable wheel pickers -->
+      <div id="run-goal-panel-dist-time" class="hidden space-y-2 py-1">
+        <div>
+          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Distance</div>
+          <div class="oh-wheel-wrap" style="height:132px;">
+            <div class="oh-wheel-highlight" style="top:44px;"></div>
+            <div id="wheel-rg-dt-dist" class="oh-wheel" style="padding:44px 0;"></div>
+            <div class="oh-wheel-fade"></div>
+          </div>
+        </div>
+        <div>
+          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Target Time (Hours / Minutes)</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="oh-wheel-wrap" style="height:132px;">
+              <div class="oh-wheel-highlight" style="top:44px;"></div>
+              <div id="wheel-rg-dt-hr" class="oh-wheel" style="padding:44px 0;"></div>
+              <div class="oh-wheel-fade"></div>
+            </div>
+            <div class="oh-wheel-wrap" style="height:132px;">
+              <div class="oh-wheel-highlight" style="top:44px;"></div>
+              <div id="wheel-rg-dt-min" class="oh-wheel" style="padding:44px 0;"></div>
+              <div class="oh-wheel-fade"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-run-goal-save" type="button" class="px-5 py-3 rounded-full bg-slate-800 hover:bg-slate-700 border border-cyan-500/30 text-cyan-200 font-extrabold text-sm tracking-wide">Save</button>
+        <button id="btn-run-goal-go" type="button" class="flex-1 py-3 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-sm tracking-wide">Go</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LOCATION PERMISSION / GPS CHECK MODAL ==================== -->
+  <div id="modal-run-loc-perm" class="hidden fixed inset-0 z-[89] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#0d1426] border border-cyan-500/35 p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center text-cyan-300 shrink-0">
+            <i data-lucide="map-pin" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="rloc-title" class="text-base font-black text-white">Location Permission Needed</h3>
+            <div id="rloc-sub" class="text-[11px] text-slate-400 mt-0.5">Required to show your live location &amp; track your outdoor route.</div>
+          </div>
+        </div>
+        <button id="btn-rloc-close" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="rloc-status" class="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2.5 text-xs text-slate-300">
+        Allow location access while using the app so your route and distance track accurately on the map.
+      </div>
+      <div class="space-y-2">
+        <button id="btn-rloc-allow" type="button" class="w-full py-3 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-sm tracking-wide">Allow Location &amp; Start</button>
+        <button id="btn-rloc-settings" type="button" class="hidden w-full py-2.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-cyan-500/30 text-cyan-200 font-bold text-xs">Open Android Settings</button>
+        <button id="btn-rloc-indoor" type="button" class="w-full py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs">Switch to Indoor Run</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EXERCISE SETTINGS ==================== -->
+  <div id="modal-run-settings" class="hidden fixed inset-0 z-[86] bg-[#060913] overflow-y-auto">
+    <div class="max-w-lg mx-auto min-h-screen flex flex-col pb-10">
+      <div class="sticky top-0 z-20 flex items-center gap-2 px-4 py-3.5 bg-[#060913]/95 backdrop-blur border-b border-cyan-500/15">
+        <button id="btn-run-settings-close" type="button" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-200 hover:bg-slate-800/80">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <h2 class="text-base font-black text-white">Exercise settings</h2>
+      </div>
+
+      <div class="px-4 pt-4 space-y-3">
+        <label class="rounded-2xl bg-[#0f172a] border border-slate-800 p-4 flex items-center justify-between gap-3 cursor-pointer">
+          <div>
+            <div class="text-sm font-bold text-white">Voice announcement</div>
+            <div class="text-xs text-slate-400 mt-0.5">Announce distance (km) and duration during exercise.</div>
+          </div>
+          <input id="chk-run-voice" type="checkbox" class="w-5 h-5 accent-cyan-400" />
+        </label>
+
+        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-1 pt-2">Outdoor run</div>
+
+        <label class="rounded-2xl bg-[#0f172a] border border-slate-800 p-4 flex items-center justify-between gap-3 cursor-pointer">
+          <div>
+            <div class="text-sm font-bold text-white">Screen always on</div>
+            <div class="text-xs text-slate-400 mt-0.5">Keep your screen awake while tracking a run.</div>
+          </div>
+          <input id="chk-run-awake" type="checkbox" class="w-5 h-5 accent-cyan-400" />
+        </label>
+
+        <button id="btn-run-open-pace-ranges" type="button" class="w-full text-left rounded-2xl bg-[#0f172a] border border-slate-800 hover:border-cyan-400/40 p-4 flex items-center justify-between gap-3 transition">
+          <div>
+            <div class="text-sm font-bold text-white">Running pace ranges</div>
+            <div id="run-settings-pace-sub" class="text-xs text-slate-400 mt-0.5">Based on 10 km in 01:00:00</div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+        </button>
+
+        <label class="rounded-2xl bg-[#0f172a] border border-slate-800 p-4 flex items-center justify-between gap-3 cursor-pointer">
+          <div>
+            <div class="text-sm font-bold text-white">Metronome</div>
+            <div class="text-xs text-slate-400 mt-0.5">Audible cadence tick (170 spm) to help adjust stride frequency.</div>
+          </div>
+          <input id="chk-run-metronome" type="checkbox" class="w-5 h-5 accent-cyan-400" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RUNNING PACE RANGES ==================== -->
+  <div id="modal-run-pace-ranges" class="hidden fixed inset-0 z-[87] bg-[#060913] overflow-y-auto">
+    <div class="max-w-lg mx-auto min-h-screen flex flex-col pb-10">
+      <div class="sticky top-0 z-20 flex items-center gap-2 px-4 py-3.5 bg-[#060913]/95 backdrop-blur border-b border-cyan-500/15">
+        <button id="btn-pace-ranges-close" type="button" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-200 hover:bg-slate-800/80">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <h2 class="text-base font-black text-white">Running pace ranges</h2>
+      </div>
+
+      <div class="px-4 pt-4 space-y-4">
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Pace ranges divide your training into 5 zones based on your distance and target time.
+        </p>
+
+        <div id="pace-zones-list" class="rounded-2xl bg-[#0f172a] border border-slate-800 p-4 space-y-3"></div>
+
+        <div class="rounded-2xl bg-[#0d1426] border border-slate-800 p-4 space-y-3">
+          <div class="text-xs font-extrabold text-cyan-300 uppercase tracking-wider">Change pace ranges</div>
+          <div class="text-[11px] font-bold text-slate-400">Distance</div>
+          <div class="oh-wheel-wrap" style="height:132px;">
+            <div class="oh-wheel-highlight" style="top:44px;"></div>
+            <div id="wheel-pace-dist" class="oh-wheel" style="padding:44px 0;"></div>
+            <div class="oh-wheel-fade"></div>
+          </div>
+          <div class="text-[11px] font-bold text-slate-400 pt-1">Performance (hr / min / sec)</div>
+          <div class="grid grid-cols-3 gap-1">
+            <div class="oh-wheel-wrap" style="height:132px;">
+              <div class="oh-wheel-highlight" style="top:44px;"></div>
+              <div id="wheel-pace-hr" class="oh-wheel" style="padding:44px 0;"></div>
+              <div class="oh-wheel-fade"></div>
+            </div>
+            <div class="oh-wheel-wrap" style="height:132px;">
+              <div class="oh-wheel-highlight" style="top:44px;"></div>
+              <div id="wheel-pace-min" class="oh-wheel" style="padding:44px 0;"></div>
+              <div class="oh-wheel-fade"></div>
+            </div>
+            <div class="oh-wheel-wrap" style="height:132px;">
+              <div class="oh-wheel-highlight" style="top:44px;"></div>
+              <div id="wheel-pace-sec" class="oh-wheel" style="padding:44px 0;"></div>
+              <div class="oh-wheel-fade"></div>
+            </div>
+          </div>
+          <button id="btn-pace-apply" type="button" class="w-full py-2.5 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs">Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3-2-1 COUNTDOWN ==================== -->
+  <div id="modal-run-countdown" class="hidden fixed inset-0 z-[90] bg-[#060913]/95 flex items-center justify-center">
+    <div id="run-countdown-num" class="text-8xl font-mono font-black text-cyan-300 glow-text-cyan scale-110 transition">3</div>
+  </div>
+
+  <!-- ==================== ACTIVE LIVE RUN SCREEN ==================== -->
+  <div id="modal-run-active" class="hidden fixed inset-0 z-[84] bg-[#060913] flex flex-col">
+    <!-- Top Live Route Map Area -->
+    <div class="relative flex-1 bg-[#0b1120] border-b border-cyan-500/20 overflow-hidden">
+      <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2">
+        <span id="run-active-mode-pill" class="px-3 py-1 rounded-full bg-slate-950/80 border border-cyan-400/40 text-[11px] font-extrabold text-cyan-200 uppercase">Outdoor run</span>
+        <span id="run-active-gps-pill" class="px-3 py-1 rounded-full bg-slate-950/80 border border-emerald-400/40 text-[11px] font-extrabold text-emerald-300">LIVE</span>
+      </div>
+      <div id="run-active-leaflet-map" class="w-full h-full min-h-[260px]"></div>
+      <svg id="run-active-svg" viewBox="0 0 320 220" class="hidden absolute inset-0 w-full h-full p-6 pointer-events-none"></svg>
+      <button id="btn-run-recenter" type="button" class="absolute bottom-3 left-3 z-[400] w-9 h-9 rounded-full bg-slate-950/90 border border-cyan-500/40 text-cyan-200 flex items-center justify-center shadow-lg" title="Recenter map">
+        <i data-lucide="crosshair" class="w-4 h-4"></i>
+      </button>
+      <button id="btn-run-sim-step" type="button" class="absolute bottom-3 right-3 z-[400] px-3 py-1.5 rounded-full bg-slate-950/90 border border-cyan-500/40 text-[11px] font-bold text-cyan-200 shadow-lg">+0.25 km</button>
+    </div>
+
+    <!-- Bottom Live Stats & Controls -->
+    <div class="p-5 pb-8 space-y-5 bg-[#060913]">
+      <div>
+        <div class="flex items-baseline gap-2">
+          <span id="run-act-dist" class="text-5xl font-mono font-black text-white">0.00</span>
+          <span class="text-sm font-bold text-slate-400">km</span>
+        </div>
+        <div class="text-xs text-slate-400 mt-0.5">Distance</div>
+        <div id="run-act-goal-bar-wrap" class="hidden mt-2 w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+          <div id="run-act-goal-bar" class="h-full bg-cyan-400" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 text-left">
+        <div>
+          <div id="run-act-pace" class="text-xl font-mono font-black text-emerald-300">--</div>
+          <div class="text-[11px] text-slate-400">Pace</div>
+        </div>
+        <div>
+          <div id="run-act-dur" class="text-xl font-mono font-black text-white">0:00:00</div>
+          <div class="text-[11px] text-slate-400">Duration</div>
+        </div>
+        <div>
+          <div id="run-act-cal" class="text-xl font-mono font-black text-amber-300">0</div>
+          <div class="text-[11px] text-slate-400">Calories</div>
+        </div>
+      </div>
+
+      <!-- Controls: Lock | Pause/Resume | Stop (when paused) | Settings -->
+      <div class="flex items-center justify-center gap-5 pt-1">
+        <button id="btn-run-lock" type="button" class="w-12 h-12 rounded-full bg-slate-900 border border-slate-700 text-slate-200 flex items-center justify-center" title="Lock screen (hold to unlock)">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </button>
+
+        <button id="btn-run-pause" type="button" class="w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shadow-[0_0_24px_rgba(16,185,129,0.45)] transition">
+          <i data-lucide="pause" class="w-7 h-7"></i>
+        </button>
+
+        <button id="btn-run-stop" type="button" class="hidden w-16 h-16 rounded-full bg-rose-500 hover:bg-rose-400 text-white flex items-center justify-center shadow-[0_0_24px_rgba(244,63,94,0.45)] transition">
+          <i data-lucide="square" class="w-6 h-6"></i>
+        </button>
+
+        <button id="btn-run-active-settings" type="button" class="w-12 h-12 rounded-full bg-slate-900 border border-slate-700 text-slate-200 flex items-center justify-center">
+          <i data-lucide="settings" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Hold to Unlock overlay -->
+      <div id="run-lock-hint" class="hidden text-center text-xs font-bold text-cyan-300">
+        Screen locked — hold the Lock button to unlock
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== END EXERCISE CONFIRM ==================== -->
+  <div id="modal-run-end-confirm" class="hidden fixed inset-0 z-[91] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#0d1426] border border-cyan-500/30 p-6 space-y-4 text-center">
+      <h3 class="text-lg font-black text-white">End exercise?</h3>
+      <p id="run-end-confirm-msg" class="text-xs text-slate-300 leading-relaxed">
+        The distance of your exercise is very short and no data will be recorded. End this exercise?
+      </p>
+      <div class="space-y-2">
+        <button id="btn-run-end-yes" type="button" class="w-full py-2.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-black text-xs">End</button>
+        <button id="btn-run-end-continue" type="button" class="w-full py-2.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">Continue exercise</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RUN DETAIL REPORT ==================== -->
+  <div id="modal-run-detail" class="hidden fixed inset-0 z-[88] bg-[#060913] overflow-y-auto">
+    <div class="max-w-lg mx-auto min-h-screen flex flex-col pb-12">
+      <div class="sticky top-0 z-20 flex items-center gap-2 px-4 py-3.5 bg-[#060913]/95 backdrop-blur border-b border-cyan-500/15">
+        <button id="btn-run-detail-close" type="button" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-200 hover:bg-slate-800/80">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <h2 id="run-detail-title" class="text-base font-black text-white">Outdoor run</h2>
+      </div>
+
+      <div class="px-4 pt-4 space-y-4">
+        <div class="rounded-3xl bg-[#0b1120] border border-cyan-500/20 p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span id="run-detail-date">—</span>
+            <span class="font-bold text-cyan-300">Route Summary</span>
+          </div>
+          <div id="run-detail-leaflet-map" class="w-full h-[190px] rounded-2xl overflow-hidden border border-slate-800"></div><svg id="run-detail-svg" viewBox="0 0 320 180" class="hidden w-full h-[180px] rounded-2xl bg-slate-950/90 border border-slate-800"></svg>
+          <div class="flex items-baseline justify-between">
+            <div><span id="run-detail-dist" class="text-3xl font-mono font-black text-white">0.00</span> <span class="text-xs font-semibold text-slate-400">km</span></div>
+            <div class="flex items-center gap-1.5 text-[10px] font-bold text-slate-400">
+              <span>Slow</span>
+              <span class="w-16 h-1.5 rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 inline-block"></span>
+              <span>Fast</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800/90">
+            <div>
+              <div class="text-[11px] text-slate-400">Average pace</div>
+              <div id="run-detail-pace" class="text-lg font-mono font-black text-emerald-300">--</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400">Duration</div>
+              <div id="run-detail-dur" class="text-lg font-mono font-black text-white">0:00:00</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400">Calories</div>
+              <div id="run-detail-cal" class="text-lg font-mono font-black text-amber-300">0 kcal</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400">Average cadence</div>
+              <div id="run-detail-cadence" class="text-lg font-mono font-black text-cyan-300">0 steps/min</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400">Steps</div>
+              <div id="run-detail-steps" class="text-lg font-mono font-black text-white">0 steps</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400">Avg stride</div>
+              <div id="run-detail-stride" class="text-lg font-mono font-black text-slate-200">0 cm</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pace per km splits -->
+        <div class="rounded-2xl bg-[#0f172a] border border-slate-800 p-4 space-y-2.5">
+          <div class="text-sm font-black text-white">Pace per km</div>
+          <div id="run-detail-splits" class="space-y-2"></div>
+        </div>
+
+        <!-- Real-time pace chart -->
+        <div class="rounded-2xl bg-[#0f172a] border border-slate-800 p-4 space-y-2">
+          <div class="text-sm font-black text-white">Real-time pace</div>
+          <div class="relative h-[130px]"><canvas id="run-detail-pace-chart"></canvas></div>
+        </div>
+
+        <!-- Cadence chart -->
+        <div class="rounded-2xl bg-[#0f172a] border border-slate-800 p-4 space-y-2">
+          <div class="text-sm font-black text-white">Cadence</div>
+          <div class="relative h-[130px]"><canvas id="run-detail-cadence-chart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -2645,6 +3285,10 @@
           lastSyncedSteps: 0,
           stepGoal: 8000,
           stepHistory: {},
+          runHistory: [],
+          runGoal: null,
+          runPerfGoal: null,
+          runSettings: { voiceAnnouncement: false, screenAlwaysOn: true, metronome: false, paceDistanceKm: 10, pacePerfSec: 3600 },
           totalTrackedKm: 0,
           trackingLogs: [],
           activeSession: null,
@@ -10146,6 +10790,1323 @@
         showToast('[ STEP GOAL UPDATED ]', `Daily goal set to ${val.toLocaleString()} steps.`, 'cyan');
       });
 
+
+      // ================= ORIGIN HEALTH STYLE OUTDOOR / INDOOR RUN HUB =================
+      let runMode = 'outdoor';
+      let runGoalDraftTab = 'calories';
+      let runGoalCal = 200;
+      let runGoalDist = 5;
+      let runGoalHr = 0;
+      let runGoalMin = 30;
+      let runDetailPaceInst = null;
+      let runDetailCadInst = null;
+
+      let activeRun = {
+        running: false,
+        paused: false,
+        locked: false,
+        mode: 'outdoor',
+        distKm: 0,
+        sec: 0,
+        kcal: 0,
+        stepsStart: 0,
+        coords: [],
+        samples: [],
+        splits: [],
+        lastSplitKm: 0,
+        lastSplitSec: 0,
+        lastAnnouncedKm: 0,
+        watchId: null,
+        timerId: null,
+        metroId: null,
+        wakeLock: null
+      };
+
+      function getCalorieEmoji(kcal) {
+        if (kcal <= 50) return '🍪';
+        if (kcal <= 100) return '🍞';
+        if (kcal <= 150) return '🍞';
+        if (kcal <= 200) return '🍗';
+        if (kcal <= 250) return '🍗';
+        if (kcal <= 300) return '🍟';
+        if (kcal <= 350) return '🍰';
+        if (kcal <= 400) return '🍿';
+        if (kcal <= 450) return '🍔';
+        return '🍔';
+      }
+
+      function formatRunDuration(totalSec) {
+        const s = Math.max(0, Math.floor(totalSec || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+      }
+
+      function formatPaceStr(secPerKm) {
+        if (!secPerKm || !isFinite(secPerKm) || secPerKm <= 0 || secPerKm > 3600) return '--';
+        const m = Math.floor(secPerKm / 60);
+        const s = Math.round(secPerKm % 60);
+        return `${m}'${String(s).padStart(2, '0')}"`;
+      }
+
+      function parsePerfToSec(str) {
+        const parts = String(str || '').trim().split(':').map(Number);
+        if (parts.some(n => isNaN(n) || n < 0)) return 3600;
+        if (parts.length === 3) return Math.max(60, parts[0] * 3600 + parts[1] * 60 + parts[2]);
+        if (parts.length === 2) return Math.max(60, parts[0] * 60 + parts[1]);
+        return 3600;
+      }
+
+      function formatSecToHMS(sec) {
+        const s = Math.max(0, Math.round(sec || 0));
+        return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function ensureRunState() {
+        if (!Array.isArray(state.runHistory)) state.runHistory = [];
+        if (!state.runSettings || typeof state.runSettings !== 'object') {
+          state.runSettings = { voiceAnnouncement: false, screenAlwaysOn: true, metronome: false, paceDistanceKm: 10, pacePerfSec: 3600 };
+        }
+      }
+
+      function haversineKmLocal(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function drawRouteSvg(svgEl, coords, strokeColor = '#22d3ee') {
+        if (!svgEl) return;
+        if (!Array.isArray(coords) || coords.length < 2) {
+          svgEl.innerHTML = `<text x="160" y="95" text-anchor="middle" fill="#64748b" font-size="12" font-family="sans-serif">GPS route updates as you move</text>`;
+          return;
+        }
+        const vb = (svgEl.getAttribute('viewBox') || '0 0 320 180').split(' ').map(Number);
+        const w = vb[2] || 320, h = vb[3] || 180, pad = 22;
+        const lats = coords.map(c => c.lat), lngs = coords.map(c => c.lng);
+        const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+        const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+        const spanLat = Math.max(0.0002, maxLat - minLat);
+        const spanLng = Math.max(0.0002, maxLng - minLng);
+        const pts = coords.map(c => {
+          const x = pad + ((c.lng - minLng) / spanLng) * (w - pad * 2);
+          const y = h - pad - ((c.lat - minLat) / spanLat) * (h - pad * 2);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        });
+        const start = pts[0].split(','), end = pts[pts.length - 1].split(',');
+        svgEl.innerHTML = `
+          <polyline fill="none" stroke="${strokeColor}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}" />
+          <circle cx="${start[0]}" cy="${start[1]}" r="5" fill="#10b981" stroke="#060913" stroke-width="2" />
+          <circle cx="${end[0]}" cy="${end[1]}" r="5" fill="#38bdf8" stroke="#060913" stroke-width="2" />
+        `;
+      }
+
+      function renderRunHub() {
+        ensureRunState();
+        document.querySelectorAll('.run-mode-tab').forEach(btn => {
+          const act = btn.dataset.runMode === runMode;
+          btn.className = act
+            ? 'run-mode-tab px-4 py-1.5 rounded-full text-xs font-extrabold transition bg-cyan-500/20 text-cyan-200 border border-cyan-400/40'
+            : 'run-mode-tab px-4 py-1.5 rounded-full text-xs font-bold transition text-slate-400 hover:text-white border border-transparent';
+        });
+
+        const totalKm = state.runHistory.reduce((s, r) => s + (Number(r.distKm) || 0), 0);
+        const totalKcal = state.runHistory.reduce((s, r) => s + (Number(r.kcal) || 0), 0);
+        document.getElementById('run-hub-total-km').textContent = totalKm.toFixed(2);
+        document.getElementById('run-hub-total-kcal').textContent = Math.round(totalKcal).toLocaleString();
+
+        const latest = state.runHistory[0] || null;
+        const mapBox = document.getElementById('run-hub-latest-map');
+        if (latest) {
+          document.getElementById('run-hub-latest-date').textContent = new Date(latest.ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          document.getElementById('run-hub-latest-km').textContent = `${Number(latest.distKm || 0).toFixed(2)} km · ${formatRunDuration(latest.sec)}`;
+          mapBox.innerHTML = `<div id="run-hub-mini-map" class="w-full h-full"></div><svg id="run-hub-mini-svg" viewBox="0 0 320 150" class="hidden w-full h-full"></svg>`;
+          setTimeout(() => renderLeafletStaticRoute('run-hub-mini-map', 'run-hub-mini-svg', latest.coords || [], '#f97316', 'hub'), 40);
+        } else {
+          document.getElementById('run-hub-latest-date').textContent = 'No runs recorded yet';
+          document.getElementById('run-hub-latest-km').textContent = 'Tap GO to start';
+          mapBox.innerHTML = `<span class="text-xs text-slate-500">Your GPS route preview will appear here</span>`;
+          setTimeout(tryPreviewCurrentLocationOnHub, 60);
+        }
+
+        const pill = document.getElementById('run-hub-goal-pill');
+        if (state.runGoal) {
+          pill.classList.remove('hidden');
+          const g = state.runGoal;
+          document.getElementById('run-hub-goal-text').textContent =
+            g.type === 'calories' ? `${g.value} kcal` :
+            g.type === 'distance' ? `${g.value === 21.1 ? 'Half marathon' : g.value === 42.2 ? 'Full marathon' : g.value + ' km'}` :
+            g.type === 'dist_time' ? `${g.distKm === 21.1 ? 'Half' : g.distKm === 42.2 ? 'Full' : g.distKm + ' km'} · ${formatShortMinSec(g.targetSec)}` :
+            formatRunDuration(g.value);
+        } else {
+          pill.classList.add('hidden');
+        }
+
+        const histEl = document.getElementById('run-hub-history-list');
+        if (!state.runHistory.length) {
+          histEl.innerHTML = `<div class="rounded-2xl bg-[#0f172a] border border-slate-800 p-4 text-center text-xs text-slate-400">No saved runs yet. Tap <strong class="text-cyan-300">GO</strong> to record your first run.</div>`;
+        } else {
+          histEl.innerHTML = state.runHistory.slice(0, 10).map((r, i) => `
+            <button type="button" data-run-idx="${i}" class="run-hist-item w-full text-left rounded-2xl bg-[#0f172a] border border-slate-800 hover:border-cyan-400/40 p-3.5 flex items-center justify-between gap-3 transition">
+              <div>
+                <div class="text-xs font-extrabold text-white">${r.mode === 'indoor' ? 'Indoor run' : 'Outdoor run'} · ${Number(r.distKm || 0).toFixed(2)} km</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${new Date(r.ts).toLocaleString()} · ${formatRunDuration(r.sec)}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs font-mono font-bold text-emerald-300">${formatPaceStr(r.avgPaceSec)}</div>
+                <div class="text-[10px] text-amber-300 font-bold">${Math.round(r.kcal || 0)} kcal</div>
+              </div>
+            </button>
+          `).join('');
+          histEl.querySelectorAll('.run-hist-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const r = state.runHistory[Number(btn.dataset.runIdx)];
+              if (r) openRunDetail(r);
+            });
+          });
+        }
+        setTimeout(renderRunGoalProgress, 35);
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderPaceZonesList() {
+        ensureRunState();
+        const dist = Math.max(1, Number(state.runSettings.paceDistanceKm) || 10);
+        const perfSec = Math.max(60, Number(state.runSettings.pacePerfSec) || 3600);
+        const basePace = perfSec / dist;
+        const zones = [
+          { name: 'Range 1', sub: 'Easy run', color: '#3b82f6', mult: 1.25 },
+          { name: 'Range 2', sub: 'Marathon', color: '#10b981', mult: 1.12 },
+          { name: 'Range 3', sub: 'Lactate threshold', color: '#22c55e', mult: 1.02 },
+          { name: 'Range 4', sub: 'Anaerobic endurance', color: '#f59e0b', mult: 0.94 },
+          { name: 'Range 5', sub: 'High-intensity interval running', color: '#ef4444', mult: 0.85 }
+        ];
+        const listEl = document.getElementById('pace-zones-list');
+        if (listEl) {
+          listEl.innerHTML = zones.map(z => `
+            <div class="flex items-center justify-between gap-3 py-1">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${z.color}"></span>
+                <div>
+                  <div class="text-xs font-extrabold text-white">${z.name}</div>
+                  <div class="text-[11px] text-slate-400">${z.sub}</div>
+                </div>
+              </div>
+              <div class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs font-bold text-slate-100">${formatPaceStr(basePace * z.mult)}</div>
+            </div>
+          `).join('');
+        }
+        const subEl = document.getElementById('run-settings-pace-sub');
+        if (subEl) subEl.textContent = `Based on ${dist} km in ${formatSecToHMS(perfSec)}`;
+      }
+
+
+      // === SCROLLABLE WHEEL PICKER HELPER ===
+      function buildOhWheel(containerId, items, initialValue, onChange) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const itemH = 44;
+        el.innerHTML = items.map(it => `<div class="oh-wheel-item" data-val="${it.value}">${it.label}</div>`).join('');
+        const nodes = Array.from(el.querySelectorAll('.oh-wheel-item'));
+        const setActive = (idx) => {
+          nodes.forEach((n, i) => n.classList.toggle('active', i === idx));
+        };
+        let scrollT = null;
+        const handleScroll = () => {
+          const idx = Math.max(0, Math.min(items.length - 1, Math.round(el.scrollTop / itemH)));
+          setActive(idx);
+          if (onChange && items[idx]) onChange(items[idx].value);
+        };
+        el.onscroll = handleScroll;
+        nodes.forEach((n, i) => {
+          n.onclick = () => {
+            el.scrollTo({ top: i * itemH, behavior: 'smooth' });
+            setActive(i);
+            if (onChange && items[i]) onChange(items[i].value);
+          };
+        });
+        const initIdx = Math.max(0, items.findIndex(it => String(it.value) === String(initialValue)));
+        el.scrollTop = initIdx * itemH;
+        setActive(initIdx);
+      }
+
+      // === LIVE LEAFLET MAP HELPERS (Zero-Key OpenStreetMap Dark Tiles + Live GPS Dot) ===
+      let runActiveMap = null;
+      let runActivePoly = null;
+      let runActiveMarker = null;
+      let runActiveAccCircle = null;
+      let runDetailMap = null;
+      let runHubMiniMap = null;
+      let lastKnownGps = null; // { lat, lng, acc }
+      let pendingOutdoorStart = false;
+      let rlocPollTimer = null;
+
+      const CARTO_BASEMAPS_KEY = 'cb1_5zpd_1_040a1efdd6ed637568433bf0';
+
+      function createTileLayer(onOfflineFallback) {
+        let errCount = 0;
+        const layer = L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${CARTO_BASEMAPS_KEY}`, {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+          maxZoom: 20
+        });
+        layer.on('tileerror', () => {
+          errCount += 1;
+          if (errCount >= 4 && typeof onOfflineFallback === 'function') onOfflineFallback();
+        });
+        return layer;
+      }
+
+      function createLivePulseIcon() {
+        return L.divIcon({
+          className: '',
+          html: '<div class="ascend-live-dot-wrap"><div class="ascend-live-dot-pulse"></div><div class="ascend-live-dot-core"></div></div>',
+          iconSize: [22, 22],
+          iconAnchor: [11, 11]
+        });
+      }
+
+      function initOrUpdateActiveLeafletMap(coords, accMeters) {
+        const el = document.getElementById('run-active-leaflet-map');
+        const svgFb = document.getElementById('run-active-svg');
+        if (!el || typeof L === 'undefined') {
+          if (el) el.classList.add('hidden');
+          if (svgFb) { svgFb.classList.remove('hidden'); drawRouteSvg(svgFb, coords, '#38bdf8'); }
+          return;
+        }
+        el.classList.remove('hidden');
+        el.classList.add('ascend-dark-map');
+        if (svgFb) svgFb.classList.add('hidden');
+        const fallbackCenter = lastKnownGps ? [lastKnownGps.lat, lastKnownGps.lng] : [22.3039, 70.8022];
+        const center = coords.length ? [coords[coords.length - 1].lat, coords[coords.length - 1].lng] : fallbackCenter;
+        if (!runActiveMap) {
+          runActiveMap = L.map(el, { zoomControl: false, attributionControl: true }).setView(center, 16);
+          if (runActiveMap.attributionControl) runActiveMap.attributionControl.setPrefix(false);
+          createTileLayer(() => {
+            if (!navigator.onLine && svgFb) {
+              el.classList.add('hidden');
+              svgFb.classList.remove('hidden');
+              drawRouteSvg(svgFb, activeRun.coords, '#38bdf8');
+            }
+          }).addTo(runActiveMap);
+          runActivePoly = L.polyline([], { color: '#38bdf8', weight: 5, opacity: 0.95 }).addTo(runActiveMap);
+          runActiveAccCircle = L.circle(center, { radius: Math.min(80, Math.max(8, Number(accMeters) || 18)), color: '#22d3ee', weight: 1, fillColor: '#22d3ee', fillOpacity: 0.14 }).addTo(runActiveMap);
+          runActiveMarker = L.marker(center, { icon: createLivePulseIcon(), interactive: false }).addTo(runActiveMap);
+        }
+        const latLngs = coords.map(c => [c.lat, c.lng]);
+        runActivePoly.setLatLngs(latLngs);
+        const cur = latLngs.length ? latLngs[latLngs.length - 1] : center;
+        runActiveMarker.setLatLng(cur);
+        if (runActiveAccCircle) {
+          runActiveAccCircle.setLatLng(cur);
+          if (accMeters) runActiveAccCircle.setRadius(Math.min(80, Math.max(8, Number(accMeters))));
+        }
+        runActiveMap.panTo(cur, { animate: true, duration: 0.4 });
+        setTimeout(() => { if (runActiveMap) runActiveMap.invalidateSize(); }, 80);
+      }
+
+      function renderHubCurrentLocationMap(lat, lng, acc) {
+        const mapBox = document.getElementById('run-hub-map-preview');
+        if (!mapBox || typeof L === 'undefined') return;
+        mapBox.innerHTML = '<div id="run-hub-mini-map" class="w-full h-full ascend-dark-map"></div>';
+        const el = document.getElementById('run-hub-mini-map');
+        if (!el) return;
+        if (runHubMiniMap) { runHubMiniMap.remove(); runHubMiniMap = null; }
+        const m = L.map(el, { zoomControl: false, attributionControl: true, dragging: false, scrollWheelZoom: false }).setView([lat, lng], 16);
+        if (m.attributionControl) m.attributionControl.setPrefix(false);
+        createTileLayer().addTo(m);
+        L.circle([lat, lng], { radius: Math.min(60, Math.max(10, Number(acc) || 20)), color: '#22d3ee', weight: 1, fillColor: '#22d3ee', fillOpacity: 0.16 }).addTo(m);
+        L.marker([lat, lng], { icon: createLivePulseIcon(), interactive: false }).addTo(m);
+        setTimeout(() => m.invalidateSize(), 100);
+        runHubMiniMap = m;
+      }
+
+      function tryPreviewCurrentLocationOnHub() {
+        if (runMode !== 'outdoor') return;
+        const hasNative = !!(window.AscendLocation && typeof window.AscendLocation.hasPermission === 'function');
+        if (hasNative && !window.AscendLocation.hasPermission()) return;
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            lastKnownGps = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy || 18 };
+            if (!state.runHistory || !state.runHistory.length) {
+              const dtEl = document.getElementById('run-hub-latest-date');
+              if (dtEl) dtEl.textContent = 'Current location ready';
+              renderHubCurrentLocationMap(lastKnownGps.lat, lastKnownGps.lng, lastKnownGps.acc);
+            }
+          },
+          () => {},
+          { enableHighAccuracy: true, timeout: 6000, maximumAge: 15000 }
+        );
+      }
+
+      function renderLeafletStaticRoute(containerId, svgFallbackId, coords, lineColor, existingMapRefName) {
+        const el = document.getElementById(containerId);
+        const svgFb = svgFallbackId ? document.getElementById(svgFallbackId) : null;
+        if (!el || typeof L === 'undefined' || !Array.isArray(coords) || coords.length < 2) {
+          if (el && svgFb) { el.classList.add('hidden'); svgFb.classList.remove('hidden'); drawRouteSvg(svgFb, coords, lineColor); }
+          return;
+        }
+        el.classList.remove('hidden');
+        el.classList.add('ascend-dark-map');
+        if (svgFb) svgFb.classList.add('hidden');
+        if (existingMapRefName === 'detail' && runDetailMap) { runDetailMap.remove(); runDetailMap = null; }
+        if (existingMapRefName === 'hub' && runHubMiniMap) { runHubMiniMap.remove(); runHubMiniMap = null; }
+        const m = L.map(el, { zoomControl: false, attributionControl: true, dragging: existingMapRefName === 'detail', scrollWheelZoom: false });
+        if (m.attributionControl) m.attributionControl.setPrefix(false);
+        createTileLayer(() => {
+          if (!navigator.onLine && svgFb) { el.classList.add('hidden'); svgFb.classList.remove('hidden'); drawRouteSvg(svgFb, coords, lineColor); }
+        }).addTo(m);
+        const latLngs = coords.map(c => [c.lat, c.lng]);
+        const poly = L.polyline(latLngs, { color: lineColor, weight: 5, opacity: 0.95 }).addTo(m);
+        L.circleMarker(latLngs[0], { radius: 6, color: '#060913', weight: 2, fillColor: '#10b981', fillOpacity: 1 }).addTo(m);
+        L.circleMarker(latLngs[latLngs.length - 1], { radius: 6, color: '#060913', weight: 2, fillColor: '#38bdf8', fillOpacity: 1 }).addTo(m);
+        m.fitBounds(poly.getBounds(), { padding: [22, 22] });
+        setTimeout(() => m.invalidateSize(), 100);
+        if (existingMapRefName === 'detail') runDetailMap = m;
+        if (existingMapRefName === 'hub') runHubMiniMap = m;
+      }
+
+      let paceDraftDist = 10, paceDraftHr = 1, paceDraftMin = 0, paceDraftSec = 0;
+
+      function initGoalWheels() {
+        const calItems = [];
+        for (let c = 50; c <= 500; c += 50) calItems.push({ value: c, label: `${c} kcal` });
+        const calIconEl = document.getElementById('wheel-rg-cal-icon');
+        if (calIconEl) calIconEl.textContent = getCalorieEmoji(runGoalCal);
+        buildOhWheel('wheel-rg-cal', calItems, runGoalCal, (v) => {
+          runGoalCal = Number(v);
+          const ic = document.getElementById('wheel-rg-cal-icon');
+          if (ic) ic.textContent = getCalorieEmoji(runGoalCal);
+        });
+
+        const distItems = [];
+        for (let d = 1; d <= 15; d++) distItems.push({ value: d, label: `${d} km` });
+        distItems.push({ value: 21.1, label: 'Half marathon' });
+        distItems.push({ value: 42.2, label: 'Full marathon' });
+        buildOhWheel('wheel-rg-dist', distItems, runGoalDist, (v) => { runGoalDist = Number(v); });
+
+        const hrItems = Array.from({ length: 11 }, (_, i) => ({ value: i, label: `${String(i).padStart(2, '0')} Hour` }));
+        const minItems = Array.from({ length: 60 }, (_, m) => ({ value: m, label: `${String(m).padStart(2, '0')} min` }));
+        buildOhWheel('wheel-rg-hr', hrItems, runGoalHr, (v) => { runGoalHr = Number(v); });
+        buildOhWheel('wheel-rg-min', minItems, runGoalMin, (v) => { runGoalMin = Number(v); });
+
+        buildOhWheel('wheel-rg-dt-dist', distItems, runGoalDist, (v) => { runGoalDist = Number(v); });
+        buildOhWheel('wheel-rg-dt-hr', hrItems, runGoalHr, (v) => { runGoalHr = Number(v); });
+        buildOhWheel('wheel-rg-dt-min', minItems, runGoalMin, (v) => { runGoalMin = Number(v); });
+      }
+
+      function initPaceWheels() {
+        ensureRunState();
+        paceDraftDist = Number(state.runSettings.paceDistanceKm) || 10;
+        const tot = Math.max(60, Number(state.runSettings.pacePerfSec) || 3600);
+        paceDraftHr = Math.floor(tot / 3600);
+        paceDraftMin = Math.floor((tot % 3600) / 60);
+        paceDraftSec = tot % 60;
+        buildOhWheel('wheel-pace-dist', [
+          { value: 3, label: '3 km' },
+          { value: 5, label: '5 km' },
+          { value: 10, label: '10 km' },
+          { value: 21.1, label: 'Half marathon' },
+          { value: 42.2, label: 'Full marathon' }
+        ], paceDraftDist, (v) => { paceDraftDist = Number(v); });
+        buildOhWheel('wheel-pace-hr', Array.from({ length: 7 }, (_, i) => ({ value: i, label: `${i} hr` })), paceDraftHr, (v) => { paceDraftHr = Number(v); });
+        buildOhWheel('wheel-pace-min', Array.from({ length: 60 }, (_, i) => ({ value: i, label: `${String(i).padStart(2, '0')} min` })), paceDraftMin, (v) => { paceDraftMin = Number(v); });
+        buildOhWheel('wheel-pace-sec', Array.from({ length: 60 }, (_, i) => ({ value: i, label: `${String(i).padStart(2, '0')} sec` })), paceDraftSec, (v) => { paceDraftSec = Number(v); });
+      }
+
+      function renderRunGoalModal() {
+        document.querySelectorAll('.run-goal-tab').forEach(b => {
+          const act = b.dataset.goalTab === runGoalDraftTab;
+          b.className = act
+            ? 'run-goal-tab py-1.5 rounded-full text-[11px] font-extrabold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40'
+            : 'run-goal-tab py-1.5 rounded-full text-[11px] font-bold text-slate-400 hover:text-white border border-transparent';
+        });
+        document.getElementById('run-goal-panel-calories').classList.toggle('hidden', runGoalDraftTab !== 'calories');
+        document.getElementById('run-goal-panel-distance').classList.toggle('hidden', runGoalDraftTab !== 'distance');
+        document.getElementById('run-goal-panel-time').classList.toggle('hidden', runGoalDraftTab !== 'time');
+        const dtPanel = document.getElementById('run-goal-panel-dist-time');
+        if (dtPanel) dtPanel.classList.toggle('hidden', runGoalDraftTab !== 'dist_time');
+        setTimeout(initGoalWheels, 20);
+      }
+
+      function announceRunVoice(text) {
+        if (!state.runSettings || !state.runSettings.voiceAnnouncement) return;
+        try {
+          if (window.speechSynthesis) {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            window.speechSynthesis.speak(u);
+          }
+        } catch (e) {}
+      }
+
+      function startRunMetronome() {
+        stopRunMetronome();
+        if (!state.runSettings || !state.runSettings.metronome || activeRun.paused) return;
+        activeRun.metroId = setInterval(() => {
+          if (activeRun.running && !activeRun.paused) playTone('click');
+        }, Math.round(60000 / 170));
+      }
+
+      function stopRunMetronome() {
+        if (activeRun.metroId) { clearInterval(activeRun.metroId); activeRun.metroId = null; }
+      }
+
+      function updateActiveRunUI() {
+        document.getElementById('run-act-dist').textContent = activeRun.distKm.toFixed(2);
+        document.getElementById('run-act-dur').textContent = formatRunDuration(activeRun.sec);
+        const avgPace = activeRun.distKm > 0.02 ? (activeRun.sec / activeRun.distKm) : 0;
+        document.getElementById('run-act-pace').textContent = formatPaceStr(avgPace);
+        document.getElementById('run-act-cal').textContent = Math.round(activeRun.kcal);
+        initOrUpdateActiveLeafletMap(activeRun.coords);
+
+        const gw = document.getElementById('run-act-goal-bar-wrap');
+        const gb = document.getElementById('run-act-goal-bar');
+        if (state.runGoal && gw && gb) {
+          gw.classList.remove('hidden');
+          const g = state.runGoal;
+          const pct = g.type === 'calories' ? (activeRun.kcal / Math.max(1, g.value)) * 100
+                    : g.type === 'distance' ? (activeRun.distKm / Math.max(0.1, g.value)) * 100
+                    : g.type === 'dist_time' ? (activeRun.distKm / Math.max(0.1, g.distKm || 1)) * 100
+                    : (activeRun.sec / Math.max(1, g.value)) * 100;
+          gb.style.width = `${Math.min(100, Math.round(pct))}%`;
+        } else if (gw) {
+          gw.classList.add('hidden');
+        }
+
+        const pBtn = document.getElementById('btn-run-pause');
+        const sBtn = document.getElementById('btn-run-stop');
+        if (activeRun.paused) {
+          pBtn.innerHTML = '<i data-lucide="play" class="w-7 h-7"></i>';
+          sBtn.classList.remove('hidden');
+        } else {
+          pBtn.innerHTML = '<i data-lucide="pause" class="w-7 h-7"></i>';
+          sBtn.classList.add('hidden');
+        }
+        document.getElementById('run-lock-hint').classList.toggle('hidden', !activeRun.locked);
+        pBtn.disabled = activeRun.locked;
+        sBtn.disabled = activeRun.locked;
+        pBtn.classList.toggle('opacity-40', activeRun.locked);
+        sBtn.classList.toggle('opacity-40', activeRun.locked);
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function addRunDistance(kmAdd, latLng = null) {
+        if (!activeRun.running || activeRun.paused || kmAdd <= 0) return;
+        activeRun.distKm += kmAdd;
+        const wKg = (state.profile && Number(state.profile.weightKg)) ? Number(state.profile.weightKg) : 65;
+        activeRun.kcal = activeRun.distKm * wKg * 0.95;
+        if (latLng) {
+          activeRun.coords.push(latLng);
+        } else {
+          const base = activeRun.coords.length ? activeRun.coords[activeRun.coords.length - 1] : { lat: 22.97, lng: 70.85 };
+          activeRun.coords.push({ lat: base.lat + (Math.random() - 0.35) * 0.0018, lng: base.lng + (Math.random() - 0.35) * 0.0018 });
+        }
+        // Check km split
+        const curWholeKm = Math.floor(activeRun.distKm);
+        if (curWholeKm > activeRun.lastSplitKm) {
+          for (let k = activeRun.lastSplitKm + 1; k <= curWholeKm; k++) {
+            const splitSec = Math.max(60, activeRun.sec - activeRun.lastSplitSec);
+            activeRun.splits.push({ km: k, sec: splitSec, partial: false });
+            activeRun.lastSplitSec = activeRun.sec;
+            activeRun.lastSplitKm = k;
+            if (k > activeRun.lastAnnouncedKm) {
+              activeRun.lastAnnouncedKm = k;
+              announceRunVoice(`${k} kilometer completed in ${formatRunDuration(activeRun.sec)}`);
+            }
+          }
+        }
+        updateActiveRunUI();
+      }
+
+      function beginActiveRunAfterCountdown() {
+        ensureRunState();
+        activeRun = {
+          running: true, paused: false, locked: false, mode: runMode,
+          distKm: 0, sec: 0, kcal: 0,
+          stepsStart: Math.round(Number(state.dailySteps) || 0),
+          coords: [], samples: [], splits: [],
+          lastSplitKm: 0, lastSplitSec: 0, lastAnnouncedKm: 0,
+          watchId: null, timerId: null, metroId: null, wakeLock: null
+        };
+        document.getElementById('run-active-mode-pill').textContent = runMode === 'indoor' ? 'Indoor run' : 'Outdoor run';
+        document.getElementById('run-active-gps-pill').textContent = runMode === 'indoor' ? 'INDOOR' : 'LIVE GPS';
+        openModal('modal-run-active');
+        updateActiveRunUI();
+
+        if (state.runSettings.screenAlwaysOn && navigator.wakeLock) {
+          navigator.wakeLock.request('screen').then(wl => { activeRun.wakeLock = wl; }).catch(() => {});
+        }
+        startRunMetronome();
+
+        activeRun.timerId = setInterval(() => {
+          if (!activeRun.running || activeRun.paused) return;
+          activeRun.sec += 1;
+          if (activeRun.sec % 10 === 0) {
+            const pace = activeRun.distKm > 0.02 ? activeRun.sec / activeRun.distKm : 0;
+            const stepsSoFar = Math.max(0, Math.round((activeRun.distKm / 0.00076)));
+            const cad = activeRun.sec > 0 ? Math.round((stepsSoFar / activeRun.sec) * 60) : 0;
+            activeRun.samples.push({ t: activeRun.sec, pace: pace > 0 && pace < 1800 ? Math.round(pace) : 0, cad });
+          }
+          updateActiveRunUI();
+        }, 1000);
+
+        if (runMode === 'outdoor' && lastKnownGps) {
+          activeRun.coords.push({ lat: lastKnownGps.lat, lng: lastKnownGps.lng });
+          initOrUpdateActiveLeafletMap(activeRun.coords, lastKnownGps.acc);
+        }
+
+        if (runMode === 'outdoor' && navigator.geolocation) {
+          try {
+            activeRun.watchId = navigator.geolocation.watchPosition(
+              (pos) => {
+                if (!activeRun.running || activeRun.paused) return;
+                const acc = Number(pos.coords.accuracy) || 15;
+                const gpsPill = document.getElementById('run-active-gps-pill');
+                if (gpsPill) gpsPill.textContent = `GPS LOCK · ±${Math.round(acc)}m`;
+                const pt = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                lastKnownGps = { lat: pt.lat, lng: pt.lng, acc };
+                if (activeRun.coords.length > 0) {
+                  if (acc > 35) return; // Ignore noisy GPS jumps
+                  const prev = activeRun.coords[activeRun.coords.length - 1];
+                  const d = haversineKmLocal(prev.lat, prev.lng, pt.lat, pt.lng);
+                  if (d >= 0.006 && d < 0.15) {
+                    addRunDistance(d, pt);
+                    initOrUpdateActiveLeafletMap(activeRun.coords, acc);
+                  } else {
+                    initOrUpdateActiveLeafletMap(activeRun.coords, acc);
+                  }
+                } else {
+                  activeRun.coords.push(pt);
+                  initOrUpdateActiveLeafletMap(activeRun.coords, acc);
+                  updateActiveRunUI();
+                }
+              },
+              () => {
+                const gpsPill = document.getElementById('run-active-gps-pill');
+                if (gpsPill) gpsPill.textContent = 'WAITING FOR GPS';
+              },
+              { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+            );
+          } catch (e) {}
+        }
+      }
+
+      function startCountdownNow() {
+        closeModal('modal-run-goal');
+        closeModal('modal-run-loc-perm');
+        pendingOutdoorStart = false;
+        if (rlocPollTimer) { clearInterval(rlocPollTimer); rlocPollTimer = null; }
+        const cdModal = document.getElementById('modal-run-countdown');
+        const numEl = document.getElementById('run-countdown-num');
+        cdModal.classList.remove('hidden');
+        let n = 3;
+        numEl.textContent = String(n);
+        playTone('click');
+        const iv = setInterval(() => {
+          n -= 1;
+          if (n <= 0) {
+            clearInterval(iv);
+            cdModal.classList.add('hidden');
+            beginActiveRunAfterCountdown();
+          } else {
+            numEl.textContent = String(n);
+            playTone('click');
+          }
+        }, 900);
+      }
+
+      function showRunLocationModal(mode) {
+        const titleEl = document.getElementById('rloc-title');
+        const subEl = document.getElementById('rloc-sub');
+        const statusEl = document.getElementById('rloc-status');
+        const allowBtn = document.getElementById('btn-rloc-allow');
+        const setBtn = document.getElementById('btn-rloc-settings');
+        const hasNative = !!window.AscendLocation;
+        if (mode === 'gps_off') {
+          if (titleEl) titleEl.textContent = 'Turn On Phone GPS / Location';
+          if (subEl) subEl.textContent = 'Location permission is granted, but GPS is turned off.';
+          if (statusEl) statusEl.textContent = 'Enable Location in Android Settings, then return here to start your outdoor run.';
+          if (allowBtn) allowBtn.textContent = 'I Turned GPS On — Start';
+          if (setBtn) { setBtn.textContent = 'Open Android Location Settings'; setBtn.dataset.setMode = 'location'; setBtn.classList.toggle('hidden', !hasNative); }
+        } else {
+          if (titleEl) titleEl.textContent = 'Location Permission Needed';
+          if (subEl) subEl.textContent = 'Required to show your live location & track your outdoor route.';
+          if (statusEl) statusEl.textContent = 'Tap Allow Location and choose "While using the app" so the map locks onto your real position.';
+          if (allowBtn) allowBtn.textContent = 'Allow Location & Start';
+          if (setBtn) { setBtn.textContent = 'Open App Permission Settings'; setBtn.dataset.setMode = 'app'; setBtn.classList.toggle('hidden', !hasNative); }
+        }
+        openModal('modal-run-loc-perm');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function checkAndStartOutdoorRun(fromUserRetry) {
+        pendingOutdoorStart = true;
+        const hasNative = !!(window.AscendLocation && typeof window.AscendLocation.hasPermission === 'function');
+        if (hasNative) {
+          const hasPerm = !!window.AscendLocation.hasPermission();
+          if (!hasPerm) {
+            window.AscendLocation.requestPermission();
+            showRunLocationModal('perm');
+            if (rlocPollTimer) clearInterval(rlocPollTimer);
+            let tries = 0;
+            rlocPollTimer = setInterval(() => {
+              tries += 1;
+              if (!pendingOutdoorStart || tries > 30) { clearInterval(rlocPollTimer); rlocPollTimer = null; return; }
+              if (window.AscendLocation.hasPermission()) {
+                clearInterval(rlocPollTimer); rlocPollTimer = null;
+                checkAndStartOutdoorRun(false);
+              }
+            }, 600);
+            return;
+          }
+          const gpsOn = typeof window.AscendLocation.isGpsEnabled === 'function' ? !!window.AscendLocation.isGpsEnabled() : true;
+          if (!gpsOn) {
+            showRunLocationModal('gps_off');
+            return;
+          }
+        }
+
+        if (!navigator.geolocation) {
+          startCountdownNow();
+          return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            lastKnownGps = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy || 18 };
+            startCountdownNow();
+          },
+          (err) => {
+            if (err && err.code === 1) {
+              showRunLocationModal('perm');
+            } else if (fromUserRetry) {
+              startCountdownNow();
+            } else {
+              startCountdownNow();
+            }
+          },
+          { enableHighAccuracy: true, timeout: 6000, maximumAge: 10000 }
+        );
+      }
+
+      function launchRunWithCountdown() {
+        closeModal('modal-run-goal');
+        if (runMode === 'indoor') {
+          startCountdownNow();
+          return;
+        }
+        checkAndStartOutdoorRun(false);
+      }
+
+      const btnRlocClose = document.getElementById('btn-rloc-close');
+      if (btnRlocClose) btnRlocClose.addEventListener('click', () => {
+        pendingOutdoorStart = false;
+        if (rlocPollTimer) { clearInterval(rlocPollTimer); rlocPollTimer = null; }
+        closeModal('modal-run-loc-perm');
+      });
+      const btnRlocAllow = document.getElementById('btn-rloc-allow');
+      if (btnRlocAllow) btnRlocAllow.addEventListener('click', () => checkAndStartOutdoorRun(true));
+      const btnRlocSet = document.getElementById('btn-rloc-settings');
+      if (btnRlocSet) btnRlocSet.addEventListener('click', () => {
+        if (!window.AscendLocation) return;
+        if (btnRlocSet.dataset.setMode === 'location' && window.AscendLocation.openLocationSettings) window.AscendLocation.openLocationSettings();
+        else if (window.AscendLocation.openAppSettings) window.AscendLocation.openAppSettings();
+      });
+      const btnRlocIndoor = document.getElementById('btn-rloc-indoor');
+      if (btnRlocIndoor) btnRlocIndoor.addEventListener('click', () => {
+        runMode = 'indoor';
+        renderRunHub();
+        startCountdownNow();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && pendingOutdoorStart && !document.getElementById('modal-run-loc-perm').classList.contains('hidden')) {
+          if (window.AscendLocation && window.AscendLocation.hasPermission() && window.AscendLocation.isGpsEnabled()) {
+            checkAndStartOutdoorRun(false);
+          }
+        }
+      });
+
+      function stopAndFinalizeRun(saveIt) {
+        if (activeRun.timerId) { clearInterval(activeRun.timerId); activeRun.timerId = null; }
+        if (activeRun.watchId != null && navigator.geolocation) {
+          try { navigator.geolocation.clearWatch(activeRun.watchId); } catch (e) {}
+          activeRun.watchId = null;
+        }
+        stopRunMetronome();
+        if (activeRun.wakeLock) { try { activeRun.wakeLock.release(); } catch (e) {} activeRun.wakeLock = null; }
+        activeRun.running = false;
+        closeModal('modal-run-end-confirm');
+        closeModal('modal-run-active');
+        if (runActiveMap) { runActiveMap.remove(); runActiveMap = null; runActivePoly = null; runActiveMarker = null; runActiveAccCircle = null; }
+
+        if (!saveIt) { renderRunHub(); return; }
+
+        const avgPaceSec = activeRun.distKm > 0 ? activeRun.sec / activeRun.distKm : 0;
+        const estSteps = Math.max(0, Math.round(activeRun.distKm / 0.00076));
+        const avgCadence = activeRun.sec > 0 ? Math.round((estSteps / activeRun.sec) * 60) : 0;
+        const avgStrideCm = estSteps > 0 ? Math.round((activeRun.distKm * 100000) / estSteps) : 0;
+        if (activeRun.distKm > activeRun.lastSplitKm) {
+          activeRun.splits.push({ km: Number(activeRun.distKm.toFixed(2)), sec: Math.max(1, activeRun.sec - activeRun.lastSplitSec), partial: true });
+        }
+        const rec = {
+          ts: Date.now(),
+          mode: activeRun.mode,
+          distKm: Number(activeRun.distKm.toFixed(2)),
+          sec: activeRun.sec,
+          kcal: Math.round(activeRun.kcal),
+          avgPaceSec,
+          steps: estSteps,
+          avgCadence,
+          avgStrideCm,
+          coords: activeRun.coords,
+          splits: activeRun.splits,
+          samples: activeRun.samples
+        };
+        ensureRunState();
+        state.runHistory.unshift(rec);
+        state.totalTrackedKm = Number((Number(state.totalTrackedKm || 0) + rec.distKm).toFixed(2));
+        if (!Array.isArray(state.trackingLogs)) state.trackingLogs = [];
+        state.trackingLogs.unshift({ ts: rec.ts, type: rec.mode === 'indoor' ? 'Indoor Run' : 'Outdoor Run', km: rec.distKm, durSec: rec.sec, kcal: rec.kcal });
+        const xpGain = Math.max(15, Math.round(rec.distKm * 35));
+        const goldGain = Math.max(8, Math.round(rec.distKm * 16));
+        awardRewards(xpGain, goldGain, 'AGI', `${rec.mode === 'indoor' ? 'Indoor' : 'Outdoor'} Run (${rec.distKm.toFixed(2)} km)`);
+        saveState();
+        renderTracker();
+        renderRunHub();
+        openRunDetail(rec);
+      }
+
+      function openRunDetail(r) {
+        document.getElementById('run-detail-title').textContent = r.mode === 'indoor' ? 'Indoor run' : 'Outdoor run';
+        document.getElementById('run-detail-date').textContent = new Date(r.ts).toLocaleString();
+        document.getElementById('run-detail-dist').textContent = Number(r.distKm || 0).toFixed(2);
+        document.getElementById('run-detail-pace').textContent = formatPaceStr(r.avgPaceSec);
+        document.getElementById('run-detail-dur').textContent = formatRunDuration(r.sec);
+        document.getElementById('run-detail-cal').textContent = `${Math.round(r.kcal || 0)} kcal`;
+        document.getElementById('run-detail-cadence').textContent = `${r.avgCadence || 0} steps/min`;
+        document.getElementById('run-detail-steps').textContent = `${(r.steps || 0).toLocaleString()} steps`;
+        document.getElementById('run-detail-stride').textContent = `${r.avgStrideCm || 0} cm`;
+        setTimeout(() => renderLeafletStaticRoute('run-detail-leaflet-map', 'run-detail-svg', r.coords || [], '#f97316', 'detail'), 50);
+
+        const spEl = document.getElementById('run-detail-splits');
+        const splits = Array.isArray(r.splits) ? r.splits : [];
+        if (!splits.length) {
+          spEl.innerHTML = `<div class="text-xs text-slate-400">No full kilometer splits recorded yet.</div>`;
+        } else {
+          const fullSplits = splits.filter(s => !s.partial);
+          const fastest = fullSplits.length ? Math.min(...fullSplits.map(s => s.sec)) : splits[0].sec;
+          const slowest = Math.max(...splits.map(s => s.sec), fastest + 1);
+          spEl.innerHTML = splits.map(s => {
+            const pct = Math.max(22, Math.round((s.sec / slowest) * 100));
+            const isFast = !s.partial && s.sec === fastest;
+            return `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-bold text-slate-300">${s.partial ? `Last split (${s.km} km)` : `${s.km} km`}</span>
+                  <span class="font-mono font-bold ${isFast ? 'text-emerald-300' : 'text-slate-200'}">${formatPaceStr(s.sec)}${isFast ? ' · Fastest' : ''}</span>
+                </div>
+                <div class="h-3 rounded-full bg-slate-900 overflow-hidden">
+                  <div class="h-full rounded-full ${isFast ? 'bg-emerald-400' : 'bg-cyan-500/70'}" style="width:${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        openModal('modal-run-detail');
+        setTimeout(() => {
+          const samples = Array.isArray(r.samples) ? r.samples : [];
+          const pCan = document.getElementById('run-detail-pace-chart');
+          if (pCan && typeof Chart !== 'undefined') {
+            if (runDetailPaceInst) { runDetailPaceInst.destroy(); runDetailPaceInst = null; }
+            runDetailPaceInst = new Chart(pCan.getContext('2d'), {
+              type: 'line',
+              data: {
+                labels: samples.map(s => formatRunDuration(s.t)),
+                datasets: [{ data: samples.map(s => s.pace), borderColor: '#22d3ee', backgroundColor: 'rgba(34,211,238,0.12)', fill: true, tension: 0.3, pointRadius: 0 }]
+              },
+              options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: v => formatPaceStr(v) } } } }
+            });
+          }
+          const cCan = document.getElementById('run-detail-cadence-chart');
+          if (cCan && typeof Chart !== 'undefined') {
+            if (runDetailCadInst) { runDetailCadInst.destroy(); runDetailCadInst = null; }
+            runDetailCadInst = new Chart(cCan.getContext('2d'), {
+              type: 'bar',
+              data: {
+                labels: samples.map(s => formatRunDuration(s.t)),
+                datasets: [{ data: samples.map(s => s.cad), backgroundColor: 'rgba(16,185,129,0.55)', borderRadius: 3 }]
+              },
+              options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { beginAtZero: true, ticks: { color: '#94a3b8', font: { size: 10 } } } } }
+            });
+          }
+        }, 40);
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // Wire Run Hub Events
+      const cardGps = document.getElementById('card-gps-tracker');
+      if (cardGps) {
+        cardGps.addEventListener('click', (e) => {
+          if (e.target.closest('button, input, select, textarea, a')) return;
+          renderRunHub();
+          openModal('modal-run-hub');
+        });
+        cardGps.addEventListener('keydown', (e) => {
+          if (e.target !== cardGps) return;
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); renderRunHub(); openModal('modal-run-hub'); }
+        });
+      }
+      document.getElementById('btn-run-hub-close').addEventListener('click', () => closeModal('modal-run-hub'));
+      document.querySelectorAll('.run-mode-tab').forEach(btn => {
+        btn.addEventListener('click', () => { runMode = btn.dataset.runMode || 'outdoor'; playTone('click'); renderRunHub(); });
+      });
+      document.getElementById('run-hub-latest-card').addEventListener('click', () => {
+        ensureRunState();
+        if (state.runHistory.length > 0) openRunDetail(state.runHistory[0]);
+      });
+      document.getElementById('btn-run-clear-goal').addEventListener('click', () => {
+        state.runGoal = null; saveState(); renderRunHub();
+      });
+      document.getElementById('btn-run-go').addEventListener('click', launchRunWithCountdown);
+
+      // Goal Sheet
+      document.getElementById('btn-run-open-goal').addEventListener('click', () => { renderRunGoalModal(); openModal('modal-run-goal'); });
+      document.getElementById('btn-run-goal-close').addEventListener('click', () => closeModal('modal-run-goal'));
+      document.querySelectorAll('.run-goal-tab').forEach(b => b.addEventListener('click', () => { runGoalDraftTab = b.dataset.goalTab; renderRunGoalModal(); }));
+      const recBtn = document.getElementById('btn-run-recenter');
+      if (recBtn) recBtn.addEventListener('click', () => {
+        if (runActiveMap && activeRun.coords.length) {
+          const last = activeRun.coords[activeRun.coords.length - 1];
+          runActiveMap.setView([last.lat, last.lng], 16, { animate: true });
+        }
+      });
+      function commitRunGoalFromModal() {
+        const sec = Math.max(60, runGoalHr * 3600 + runGoalMin * 60);
+        if (runGoalDraftTab === 'calories') state.runGoal = { type: 'calories', value: runGoalCal };
+        else if (runGoalDraftTab === 'distance') state.runGoal = { type: 'distance', value: runGoalDist };
+        else if (runGoalDraftTab === 'dist_time') state.runGoal = { type: 'dist_time', distKm: runGoalDist || 5, targetSec: sec };
+        else state.runGoal = { type: 'time', value: sec };
+        saveState();
+        renderRunHub();
+      }
+      document.getElementById('btn-run-goal-save').addEventListener('click', () => {
+        commitRunGoalFromModal();
+        closeModal('modal-run-goal');
+        showToast('[ GOAL SAVED ]', 'Running Goal Progress updated.', 'cyan');
+      });
+      document.getElementById('btn-run-goal-go').addEventListener('click', () => {
+        commitRunGoalFromModal();
+        launchRunWithCountdown();
+      });
+
+      // Settings & Pace Ranges
+      function openRunSettings() {
+        ensureRunState();
+        document.getElementById('chk-run-voice').checked = !!state.runSettings.voiceAnnouncement;
+        document.getElementById('chk-run-awake').checked = !!state.runSettings.screenAlwaysOn;
+        document.getElementById('chk-run-metronome').checked = !!state.runSettings.metronome;
+        renderPaceZonesList();
+        openModal('modal-run-settings');
+      }
+      document.getElementById('btn-run-open-settings').addEventListener('click', openRunSettings);
+      document.getElementById('btn-run-active-settings').addEventListener('click', openRunSettings);
+      document.getElementById('btn-run-settings-close').addEventListener('click', () => closeModal('modal-run-settings'));
+      document.getElementById('chk-run-voice').addEventListener('change', (e) => { state.runSettings.voiceAnnouncement = e.target.checked; saveState(); });
+      document.getElementById('chk-run-awake').addEventListener('change', (e) => { state.runSettings.screenAlwaysOn = e.target.checked; saveState(); });
+      document.getElementById('chk-run-metronome').addEventListener('change', (e) => {
+        state.runSettings.metronome = e.target.checked; saveState();
+        if (activeRun.running) { if (e.target.checked) startRunMetronome(); else stopRunMetronome(); }
+      });
+      document.getElementById('btn-run-open-pace-ranges').addEventListener('click', () => {
+        ensureRunState();
+        renderPaceZonesList();
+        openModal('modal-run-pace-ranges');
+        setTimeout(initPaceWheels, 30);
+      });
+      document.getElementById('btn-pace-ranges-close').addEventListener('click', () => closeModal('modal-run-pace-ranges'));
+      document.getElementById('btn-pace-apply').addEventListener('click', () => {
+        state.runSettings.paceDistanceKm = paceDraftDist || 10;
+        state.runSettings.pacePerfSec = Math.max(60, paceDraftHr * 3600 + paceDraftMin * 60 + paceDraftSec);
+        saveState();
+        renderPaceZonesList();
+        showToast('[ PACE ZONES UPDATED ]', `Calculated 5 zones for ${state.runSettings.paceDistanceKm} km.`, 'cyan');
+      });
+
+      // Active Run Controls
+      document.getElementById('btn-run-sim-step').addEventListener('click', () => addRunDistance(0.25));
+      document.getElementById('btn-run-pause').addEventListener('click', () => {
+        if (activeRun.locked) return;
+        activeRun.paused = !activeRun.paused;
+        if (activeRun.paused) stopRunMetronome(); else startRunMetronome();
+        playTone('click');
+        updateActiveRunUI();
+      });
+      document.getElementById('btn-run-stop').addEventListener('click', () => {
+        if (activeRun.locked) return;
+        if (activeRun.distKm < 0.05) {
+          document.getElementById('run-end-confirm-msg').textContent = 'The distance of your exercise is very short and no data will be recorded. End this exercise?';
+          openModal('modal-run-end-confirm');
+        } else {
+          stopAndFinalizeRun(true);
+        }
+      });
+      document.getElementById('btn-run-end-yes').addEventListener('click', () => stopAndFinalizeRun(false));
+      document.getElementById('btn-run-end-continue').addEventListener('click', () => closeModal('modal-run-end-confirm'));
+
+      // Lock / Hold-to-unlock
+      let lockHoldTimer = null;
+      const lockBtn = document.getElementById('btn-run-lock');
+      lockBtn.addEventListener('click', () => {
+        if (!activeRun.locked) { activeRun.locked = true; playTone('click'); updateActiveRunUI(); }
+      });
+      const startUnlockHold = () => {
+        if (!activeRun.locked) return;
+        lockHoldTimer = setTimeout(() => { activeRun.locked = false; playTone('complete'); updateActiveRunUI(); }, 900);
+      };
+      const cancelUnlockHold = () => { if (lockHoldTimer) { clearTimeout(lockHoldTimer); lockHoldTimer = null; } };
+      lockBtn.addEventListener('mousedown', startUnlockHold);
+      lockBtn.addEventListener('touchstart', startUnlockHold, { passive: true });
+      lockBtn.addEventListener('mouseup', cancelUnlockHold);
+      lockBtn.addEventListener('mouseleave', cancelUnlockHold);
+      lockBtn.addEventListener('touchend', cancelUnlockHold);
+
+      document.getElementById('btn-run-detail-close').addEventListener('click', () => closeModal('modal-run-detail'));
+
+      // Block browser long-press copy/context menu outside text inputs for native Android app feel
+      document.addEventListener('contextmenu', (e) => {
+        if (!e.target.closest('input, textarea, [contenteditable="true"]')) {
+          e.preventDefault();
+        }
+      });
+
+
+      // === RUNNING GOAL PROGRESS GRAPH (DAYS / MONTHS / YEAR — ANY GOAL TYPE) ===
+      let runProgTab = 'days';
+      let runProgChartInst = null;
+      let rperfDraftType = 'dist_time';
+      let rperfDraftDist = 5, rperfDraftHr = 0, rperfDraftMin = 30, rperfDraftCal = 250;
+
+      function formatShortMinSec(sec) {
+        const s = Math.max(0, Math.round(sec || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const rem = s % 60;
+        if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+        return `${m}:${String(rem).padStart(2, '0')}`;
+      }
+
+      let runProgView = 'graph'; // 'chart' | 'graph'
+
+      function getEffectiveProgressGoal() {
+        if (state.runGoal && typeof state.runGoal === 'object') {
+          if (state.runGoal.type === 'dist_time') return { type: 'dist_time', distKm: state.runGoal.distKm, targetSec: state.runGoal.targetSec };
+          if (state.runGoal.type === 'distance') return { type: 'distance', distKm: state.runGoal.value };
+          if (state.runGoal.type === 'time') return { type: 'time', targetSec: state.runGoal.value };
+          if (state.runGoal.type === 'calories') return { type: 'calories', targetCal: state.runGoal.value };
+        }
+        return null;
+      }
+
+      function closeAllRprogDropdowns(exceptId) {
+        ['rprog-dd-view', 'rprog-dd-range'].forEach(id => {
+          if (id === exceptId) return;
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('open');
+        });
+      }
+
+      function animateRprogLabel(elId, newText) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.textContent = newText;
+        el.classList.remove('roll-up');
+        void el.offsetWidth;
+        el.classList.add('roll-up');
+      }
+
+      function triggerRprogCanvasAnim() {
+        const w = document.getElementById('rprog-canvas-wrap');
+        if (!w) return;
+        w.classList.remove('anim-slide');
+        void w.offsetWidth;
+        w.classList.add('anim-slide');
+      }
+
+      function syncRprogDropdownUI() {
+        const viewLabels = { chart: 'Chart', graph: 'Graph' };
+        const rangeLabels = { days: 'Days', week: 'Week', month: 'Month', year: 'Year' };
+        const vl = document.getElementById('rprog-dd-view-label');
+        if (vl) vl.textContent = viewLabels[runProgView] || 'Graph';
+        const rl = document.getElementById('rprog-dd-range-label');
+        if (rl) rl.textContent = rangeLabels[runProgTab] || 'Days';
+        document.querySelectorAll('#rprog-dd-view .rprog-dd-item').forEach(b => {
+          b.classList.toggle('active', b.dataset.rprogView === runProgView);
+        });
+        document.querySelectorAll('#rprog-dd-range .rprog-dd-item').forEach(b => {
+          b.classList.toggle('active', b.dataset.rprogTab === runProgTab);
+        });
+      }
+
+      function renderRunGoalProgress() {
+        ensureRunState();
+        syncRprogDropdownUI();
+        const goal = getEffectiveProgressGoal();
+
+        const sumEl = document.getElementById('run-perf-goal-summary');
+        const bestLblEl = document.getElementById('rprog-best-label');
+        const bestEl = document.getElementById('rprog-best-time');
+        const tEl = document.getElementById('rprog-target-time');
+        const pctEl = document.getElementById('rprog-pct');
+        const barEl = document.getElementById('rprog-bar');
+        const noteEl = document.getElementById('rprog-status-note');
+        const canvas = document.getElementById('run-perf-progress-chart');
+
+        if (!goal) {
+          if (sumEl) sumEl.textContent = 'No goal set yet — tap Set goal above';
+          if (bestLblEl) bestLblEl.textContent = 'Best';
+          if (bestEl) bestEl.textContent = '--';
+          if (tEl) tEl.textContent = '--';
+          if (pctEl) pctEl.textContent = '0%';
+          if (barEl) barEl.style.width = '0%';
+          if (noteEl) noteEl.textContent = 'Set your Distance, Time, Dist+Time, or Calories in Set goal to view your Chart or Graph.';
+          if (runProgChartInst) { runProgChartInst.destroy(); runProgChartInst = null; }
+          return;
+        }
+
+        const gType = goal.type || 'dist_time';
+        const gDist = Math.max(1, Number(goal.distKm) || 5);
+        const gSec = Math.max(60, Number(goal.targetSec) || 1800);
+        const gCal = Math.max(50, Number(goal.targetCal) || 250);
+        const distLbl = gDist === 21.1 ? 'Half marathon' : gDist === 42.2 ? 'Full marathon' : `${gDist} km`;
+
+        let targetVal = 0;
+        let lowerIsBetter = false;
+        let unitSuffix = '';
+        let fmtVal = (v) => String(v);
+
+        if (gType === 'dist_time') {
+          lowerIsBetter = true;
+          targetVal = Number((gSec / 60).toFixed(2));
+          unitSuffix = 'm';
+          fmtVal = (m) => formatShortMinSec(m * 60);
+          if (bestLblEl) bestLblEl.textContent = 'Best Time';
+          if (sumEl) sumEl.textContent = `Goal: ${distLbl} in ${formatShortMinSec(gSec)} · Pace ${formatPaceStr(gSec / gDist)}/km`;
+          if (tEl) tEl.textContent = formatShortMinSec(gSec);
+        } else if (gType === 'distance') {
+          targetVal = gDist;
+          unitSuffix = ' km';
+          fmtVal = (v) => `${Number(v).toFixed(2)} km`;
+          if (bestLblEl) bestLblEl.textContent = 'Best Dist';
+          if (sumEl) sumEl.textContent = `Goal: Run ${distLbl}`;
+          if (tEl) tEl.textContent = distLbl;
+        } else if (gType === 'time') {
+          targetVal = Number((gSec / 60).toFixed(2));
+          unitSuffix = 'm';
+          fmtVal = (m) => formatShortMinSec(m * 60);
+          if (bestLblEl) bestLblEl.textContent = 'Longest';
+          if (sumEl) sumEl.textContent = `Goal: Run for ${formatShortMinSec(gSec)}`;
+          if (tEl) tEl.textContent = formatShortMinSec(gSec);
+        } else {
+          targetVal = gCal;
+          unitSuffix = ' kcal';
+          fmtVal = (v) => `${Math.round(v)} kcal`;
+          if (bestLblEl) bestLblEl.textContent = 'Best Burn';
+          if (sumEl) sumEl.textContent = `Goal: Burn ${gCal} kcal`;
+          if (tEl) tEl.textContent = `${gCal} kcal`;
+        }
+
+        const extractRunMetric = (r) => {
+          const d = Number(r.distKm) || 0;
+          const s = Number(r.sec) || 0;
+          const c = Number(r.kcal) || 0;
+          if (gType === 'dist_time') return (d > 0.05 && s > 0) ? Number((((s / d) * gDist) / 60).toFixed(2)) : null;
+          if (gType === 'distance') return d > 0 ? Number(d.toFixed(2)) : null;
+          if (gType === 'time') return s > 0 ? Number((s / 60).toFixed(2)) : null;
+          return c > 0 ? Math.round(c) : null;
+        };
+
+        const validRuns = (state.runHistory || [])
+          .map(r => ({ ...r, metric: extractRunMetric(r) }))
+          .filter(r => r.metric != null && r.metric > 0);
+
+        const bestVal = validRuns.length
+          ? (lowerIsBetter ? Math.min(...validRuns.map(r => r.metric)) : Math.max(...validRuns.map(r => r.metric)))
+          : null;
+
+        if (bestVal != null) {
+          if (bestEl) bestEl.textContent = fmtVal(bestVal);
+          const pct = lowerIsBetter
+            ? Math.min(100, Math.max(5, Math.round((targetVal / bestVal) * 100)))
+            : Math.min(100, Math.max(5, Math.round((bestVal / targetVal) * 100)));
+          if (pctEl) pctEl.textContent = `${pct}%`;
+          if (barEl) barEl.style.width = `${pct}%`;
+          if (noteEl) {
+            const hit = lowerIsBetter ? bestVal <= targetVal : bestVal >= targetVal;
+            noteEl.textContent = hit
+              ? `Goal reached! Best recorded: ${fmtVal(bestVal)}.`
+              : `Best so far: ${fmtVal(bestVal)} toward your ${fmtVal(targetVal)} goal.`;
+          }
+        } else {
+          if (bestEl) bestEl.textContent = '--';
+          if (pctEl) pctEl.textContent = '0%';
+          if (barEl) barEl.style.width = '0%';
+          if (noteEl) noteEl.textContent = `Complete a run to track progress toward ${fmtVal(targetVal)}.`;
+        }
+
+        if (!canvas || typeof Chart === 'undefined') return;
+        const today = new Date();
+        let labels = [], series = [];
+
+        if (runProgTab === 'days') {
+          for (let i = 13; i >= 0; i--) {
+            const d = addDaysStep(today, -i);
+            const key = formatStepDateKey(d);
+            labels.push(d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+            const dayRuns = validRuns.filter(r => formatStepDateKey(new Date(r.ts)) === key);
+            if (!dayRuns.length) series.push(null);
+            else series.push(lowerIsBetter ? Math.min(...dayRuns.map(r => r.metric)) : Math.max(...dayRuns.map(r => r.metric)));
+          }
+        } else if (runProgTab === 'week') {
+          const dayOfWk = (today.getDay() + 6) % 7;
+          const thisMon = new Date(today.getFullYear(), today.getMonth(), today.getDate() - dayOfWk);
+          for (let i = 7; i >= 0; i--) {
+            const wkStart = addDaysStep(thisMon, -i * 7);
+            const wkEnd = addDaysStep(wkStart, 6);
+            wkEnd.setHours(23, 59, 59, 999);
+            labels.push(wkStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+            const wRuns = validRuns.filter(r => r.ts >= wkStart.getTime() && r.ts <= wkEnd.getTime());
+            series.push(wRuns.length ? Number((wRuns.reduce((a, b) => a + b.metric, 0) / wRuns.length).toFixed(2)) : null);
+          }
+        } else if (runProgTab === 'month') {
+          for (let i = 11; i >= 0; i--) {
+            const ref = new Date(today.getFullYear(), today.getMonth() - i, 1);
+            const y = ref.getFullYear(), m = ref.getMonth();
+            labels.push(ref.toLocaleDateString('en-US', { month: 'short' }));
+            const mRuns = validRuns.filter(r => { const dt = new Date(r.ts); return dt.getFullYear() === y && dt.getMonth() === m; });
+            series.push(mRuns.length ? Number((mRuns.reduce((a, b) => a + b.metric, 0) / mRuns.length).toFixed(2)) : null);
+          }
+        } else {
+          const curY = today.getFullYear();
+          const years = [curY - 3, curY - 2, curY - 1, curY];
+          labels = years.map(String);
+          series = years.map(y => {
+            const yRuns = validRuns.filter(r => new Date(r.ts).getFullYear() === y);
+            return yRuns.length ? Number((yRuns.reduce((a, b) => a + b.metric, 0) / yRuns.length).toFixed(2)) : null;
+          });
+        }
+
+        const nums = series.filter(v => v !== null);
+        const rawMax = Math.max(targetVal * 1.25, ...(nums.length ? nums : [targetVal * 1.2]));
+        const yMax = rawMax <= 10 ? Math.ceil(rawMax) : Math.ceil(rawMax / 5) * 5;
+
+        const isBar = runProgView === 'chart';
+        const dataset = isBar ? {
+          data: series.map(v => v == null ? 0 : v),
+          backgroundColor: (ctx) => {
+            const v = series[ctx.dataIndex];
+            if (v == null) return 'rgba(51, 65, 85, 0.25)';
+            const hit = lowerIsBetter ? v <= targetVal : v >= targetVal;
+            return hit ? 'rgba(16, 185, 129, 0.85)' : 'rgba(56, 189, 248, 0.85)';
+          },
+          borderRadius: 6,
+          maxBarThickness: 22
+        } : {
+          data: series,
+          borderColor: '#38bdf8',
+          backgroundColor: 'rgba(56, 189, 248, 0.14)',
+          fill: true,
+          borderWidth: 2.5,
+          tension: 0.3,
+          spanGaps: true,
+          pointRadius: 4.5,
+          pointBackgroundColor: (ctx) => {
+            const v = ctx.raw;
+            if (v == null) return 'transparent';
+            const hit = lowerIsBetter ? v <= targetVal : v >= targetVal;
+            return hit ? '#10b981' : '#38bdf8';
+          },
+          pointBorderColor: '#060913',
+          pointBorderWidth: 1.5
+        };
+
+        if (runProgChartInst) { runProgChartInst.destroy(); runProgChartInst = null; }
+        runProgChartInst = new Chart(canvas.getContext('2d'), {
+          type: isBar ? 'bar' : 'line',
+          data: { labels, datasets: [dataset] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 280 },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.96)',
+                borderColor: 'rgba(56, 189, 248, 0.45)',
+                borderWidth: 1,
+                callbacks: {
+                  label: (item) => {
+                    const orig = series[item.dataIndex];
+                    if (orig == null) return 'No run recorded';
+                    return `${fmtVal(orig)} (Goal: ${fmtVal(targetVal)})`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { grid: { color: 'rgba(148, 163, 184, 0.07)' }, ticks: { color: '#94a3b8', font: { size: 10 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 7 } },
+              y: { position: 'right', min: 0, max: yMax, grid: { color: 'rgba(148, 163, 184, 0.12)' }, ticks: { color: '#94a3b8', font: { size: 10 }, maxTicksLimit: 5, callback: (v) => `${v}${unitSuffix}` } }
+            }
+          },
+          plugins: [getGoalLineAnnotationPlugin(targetVal, '#10b981')]
+        });
+      }
+
+      const btnViewDd = document.getElementById('btn-rprog-dd-view');
+      if (btnViewDd) btnViewDd.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeAllRprogDropdowns('rprog-dd-view');
+        document.getElementById('rprog-dd-view').classList.toggle('open');
+        playTone('click');
+      });
+      const btnRangeDd = document.getElementById('btn-rprog-dd-range');
+      if (btnRangeDd) btnRangeDd.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeAllRprogDropdowns('rprog-dd-range');
+        document.getElementById('rprog-dd-range').classList.toggle('open');
+        playTone('click');
+      });
+
+      document.querySelectorAll('#rprog-dd-view .rprog-dd-item').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          runProgView = btn.dataset.rprogView || 'graph';
+          closeAllRprogDropdowns();
+          animateRprogLabel('rprog-dd-view-label', runProgView === 'chart' ? 'Chart' : 'Graph');
+          triggerRprogCanvasAnim();
+          playTone('click');
+          renderRunGoalProgress();
+        });
+      });
+
+      document.querySelectorAll('#rprog-dd-range .rprog-dd-item').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          runProgTab = btn.dataset.rprogTab || 'days';
+          const lblMap = { days: 'Days', week: 'Week', month: 'Month', year: 'Year' };
+          closeAllRprogDropdowns();
+          animateRprogLabel('rprog-dd-range-label', lblMap[runProgTab] || 'Days');
+          triggerRprogCanvasAnim();
+          playTone('click');
+          renderRunGoalProgress();
+        });
+      });
+
+      document.addEventListener('click', () => closeAllRprogDropdowns());
     })();
   
       // Keep main content cleanly below the permanently fixed top header bar
