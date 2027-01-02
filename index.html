@@ -1617,7 +1617,7 @@
           </select>
         </div>
         <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer pt-1">
-          <input id="nq-mandatory" type="checkbox" checked class="rounded border-cyan-500 bg-slate-950 text-cyan-400" />
+          <input id="nq-mandatory" type="checkbox" class="rounded border-cyan-500 bg-slate-950 text-cyan-400" />
           <span data-i18n="mandatoryQuestLabel">Mandatory Daily Quest (required for streak &amp; avoids penalty)</span>
         </label>
         <div class="flex justify-end gap-2 pt-2">
@@ -1726,6 +1726,72 @@
   </div>
 
   <!-- FULL-SCREEN SETTINGS (Opened by tapping left-side profile photo) -->
+    <!-- ================= EXERCISE QUEST & ANIMATED DEMO MODAL ================= -->
+  <div id="modal-exercise-demo" class="hidden fixed inset-0 z-[66] bg-[#040712]/92 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="hud-panel w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-cyan-500/45 max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-800/90 flex items-center justify-between gap-2 shrink-0 bg-[#050814]/95">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="ex-demo-rank" class="px-1.5 py-0.5 text-[10px] font-black rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300">E-RANK</span>
+            <span id="ex-demo-stat" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-800 text-purple-300">STR</span>
+            <span id="ex-demo-group" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">EXERCISE DEMO</span>
+          </div>
+          <h3 id="ex-demo-title" class="text-sm sm:text-base font-extrabold text-white truncate mt-1">Push-ups</h3>
+        </div>
+        <button id="btn-close-ex-demo" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300 hover:text-white shrink-0">Close</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3.5">
+        <!-- Animated Exercise Canvas Stage -->
+        <div class="relative rounded-2xl overflow-hidden border border-cyan-500/35 bg-gradient-to-b from-[#070d1f] to-[#040712] shadow-inner">
+          <canvas id="ex-demo-canvas" width="440" height="240" class="w-full h-[210px] sm:h-[230px] block"></canvas>
+          <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-slate-950/80 border border-cyan-400/35 text-[10px] font-extrabold text-cyan-300 tracking-wider uppercase" id="ex-demo-phase">READY</div>
+          <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+            <button id="btn-ex-demo-play" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-950/85 border border-cyan-400/45 text-[10px] font-extrabold text-cyan-200 hover:bg-cyan-500/20 transition">
+              <i data-lucide="pause" class="w-3 h-3"></i>
+              <span id="ex-demo-play-lbl">Pause</span>
+            </button>
+            <div class="inline-flex items-center gap-1 p-0.5 rounded-full bg-slate-950/85 border border-slate-700/80">
+              <button type="button" data-demo-speed="0.6" class="ex-speed-btn px-2 py-0.5 rounded-full text-[10px] font-bold text-slate-400 hover:text-white">0.6x</button>
+              <button type="button" data-demo-speed="1" class="ex-speed-btn px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/25 text-cyan-200">1x</button>
+              <button type="button" data-demo-speed="1.4" class="ex-speed-btn px-2 py-0.5 rounded-full text-[10px] font-bold text-slate-400 hover:text-white">1.4x</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Muscles & Breathing -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="p-2.5 rounded-xl bg-slate-950/85 border border-slate-800">
+            <div class="text-[9px] font-black uppercase tracking-widest text-cyan-400">Target Muscles</div>
+            <div id="ex-demo-muscles" class="text-xs font-bold text-slate-100 mt-0.5">Chest, Triceps, Core</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-950/85 border border-slate-800">
+            <div class="text-[9px] font-black uppercase tracking-widest text-purple-300">Breathing Cue</div>
+            <div id="ex-demo-breath" class="text-xs font-bold text-slate-100 mt-0.5">Inhale down · Exhale up</div>
+          </div>
+        </div>
+
+        <!-- Form Tips -->
+        <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1.5">
+          <div class="text-[10px] font-black uppercase tracking-widest text-emerald-300">Form Checklist</div>
+          <ul id="ex-demo-tips" class="text-xs text-slate-300 space-y-1 list-disc list-inside"></ul>
+        </div>
+
+        <!-- Live Quest Progress inside Exercise Screen -->
+        <div id="ex-demo-quest-box" class="p-3 rounded-xl bg-slate-900/80 border border-cyan-500/30 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span id="ex-demo-progress-text" class="font-mono font-bold text-cyan-300">[ 0 / 30 reps ]</span>
+            <span id="ex-demo-reward-text" class="text-[11px] font-semibold text-amber-300">+45 XP · +22G</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+            <div id="ex-demo-progress-bar" class="h-full progress-bar-fill" style="width: 0%"></div>
+          </div>
+          <div id="ex-demo-actions" class="flex flex-wrap items-center gap-2 pt-0.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
     <!-- ================= LOCAL ON-DEVICE AI MODELS MODAL ================= -->
   <div id="modal-local-ai-models" class="hidden fixed inset-0 z-[65] bg-[#040712]/90 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="hud-panel w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-cyan-500/45 max-h-[90vh] flex flex-col overflow-hidden">
@@ -1743,7 +1809,7 @@
         </div>
         <div id="local-ai-models-list" class="space-y-2.5"></div>
         <p class="text-[10px] text-slate-400 leading-relaxed px-1">
-          Files download to your device's private storage with HTTP Range pause/resume support so you can continue anytime. Delete any model anytime to free space. Active model selection is saved locally; running GGUF token inference inside the APK requires linking a native <code class="text-cyan-300">llama.cpp</code> engine, so Cloud &amp; built-in Offline coaching stay ready as fallback.
+          Files download to your phone's private app storage with HTTP Range pause/resume support. Mark any downloaded model as <strong class="text-cyan-300">Active</strong> to run real offline AI replies with the built-in <code class="text-cyan-300">llama.cpp</code> engine (Cloud &amp; built-in Offline coaching stay ready as instant fallback).
         </p>
       </div>
     </div>
@@ -3803,11 +3869,12 @@
           const qPct = Math.min(100, Math.round((q.current / Math.max(1, q.target)) * 100));
           const stepBig = q.target >= 20 ? Math.max(5, Math.round(q.target / 5)) : 1;
           const cardBorder = q.completed ? 'border-emerald-400/50 bg-emerald-950/20' : 'border-cyan-500/25';
+          const hasDemo = typeof isExerciseQuest === 'function' && isExerciseQuest(q);
           return `
-            <div class="hud-panel rounded-2xl p-4 flex flex-col justify-between gap-3 ${cardBorder}" data-qid="${escHtml(q.id)}">
+            <div class="hud-panel rounded-2xl p-4 flex flex-col justify-between gap-3 ${cardBorder} ${hasDemo ? 'cursor-pointer hover:border-cyan-400/55 transition' : ''}" data-qid="${escHtml(q.id)}" ${hasDemo ? 'data-has-demo="1"' : ''}>
               <div>
                 <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
+                  <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="px-1.5 py-0.5 text-[10px] font-black rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300">${escHtml(q.rank)}-RANK</span>
                       <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-800 text-purple-300">${escHtml(q.stat)}</span>
@@ -3815,9 +3882,14 @@
                     </div>
                     <h4 class="text-sm sm:text-base font-bold mt-1.5 ${q.completed ? 'line-through text-emerald-300' : 'text-white'}">${escHtml(q.title)}</h4>
                   </div>
-                  ${q.mandatory ? '' : `<button data-action="delete-quest" data-id="${escHtml(q.id)}" type="button" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10" title="Delete side quest">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                  </button>`}
+                  <div class="flex items-center gap-1 shrink-0">
+                    ${hasDemo ? `<button data-action="open-quest-demo" data-id="${escHtml(q.id)}" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-200 text-[10px] font-extrabold uppercase tracking-wider transition" title="Play animated exercise demo">
+                      <i data-lucide="play" class="w-3 h-3"></i> Demo
+                    </button>` : ''}
+                    ${q.mandatory ? '' : `<button data-action="delete-quest" data-id="${escHtml(q.id)}" type="button" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10" title="Delete side quest">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>`}
+                  </div>
                 </div>
 
                 <div class="mt-3">
@@ -4278,11 +4350,22 @@
 
       document.getElementById('quest-list').addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-action]');
-        if (!btn) return;
+        if (!btn) {
+          const card = e.target.closest('[data-qid][data-has-demo="1"]');
+          if (card) {
+            const cq = state.quests.find(item => item.id === card.dataset.qid);
+            if (cq && typeof openExerciseDemoModal === 'function') openExerciseDemoModal(cq);
+          }
+          return;
+        }
         const action = btn.dataset.action;
         const id = btn.dataset.id;
         const q = state.quests.find(item => item.id === id);
         if (!q) return;
+        if (action === 'open-quest-demo') {
+          if (typeof openExerciseDemoModal === 'function') openExerciseDemoModal(q);
+          return;
+        }
 
         if (action === 'dec-quest') {
           const amt = Number(btn.dataset.amount) || 1;
@@ -4475,6 +4558,8 @@
         selectedExerciseEnv = (state.profile && state.profile.workoutType === 'gym') ? 'gym' : 'home';
         syncNqEnvButtons();
         populateExerciseSelect();
+        const mandatoryEl = document.getElementById('nq-mandatory');
+        if (mandatoryEl) mandatoryEl.checked = false;
         openModal('modal-add-quest');
       });
       const EXERCISE_CATALOG = [
@@ -4588,6 +4673,651 @@
         { id: 'journaling', env: 'both', group: 'Mind', name: 'Journaling', unit: 'min', target: 10, stat: 'PER', diff: 'Easy', baseXp: 30, baseGold: 14 },
         { id: 'screen_free', env: 'both', group: 'Mind', name: 'Screen-Free Hour', unit: 'min', target: 60, stat: 'PER', diff: 'Medium', baseXp: 44, baseGold: 21 }
       ];
+
+      // ================= ANIMATED EXERCISE DEMO ENGINE (100% OFFLINE 60FPS CANVAS) =================
+      const NON_EXERCISE_IDS = new Set(['hydration', 'cold_shower', 'meditation', 'breathing', 'deep_focus', 'reading', 'coding', 'journaling', 'screen_free']);
+
+      const DEMO_PROFILES = {
+        pushup: {
+          muscles: 'Chest, Triceps, Front Delts, Core',
+          breath: 'Inhale lowering · Exhale pushing up',
+          phases: ['LOWER CHEST', 'PUSH UP STRONG'],
+          tips: ['Keep body in one straight plank line from head to heels.', 'Lower chest close to the floor with elbows at ~45°.', 'Squeeze core and glutes—avoid sagging hips.']
+        },
+        squat: {
+          muscles: 'Quads, Glutes, Hamstrings, Core',
+          breath: 'Inhale down · Exhale standing up',
+          phases: ['SIT HIPS BACK', 'DRIVE UP'],
+          tips: ['Keep chest proud and weight balanced over mid-foot.', 'Track knees in line with toes as hips drop to parallel.', 'Drive through heels to stand tall and lock glutes.']
+        },
+        lunge: {
+          muscles: 'Quads, Glutes, Hip Stabilizers',
+          breath: 'Inhale stepping down · Exhale pressing up',
+          phases: ['DROP BACK KNEE', 'PUSH TO STAND'],
+          tips: ['Keep torso upright with a controlled step length.', 'Lower back knee softly toward the floor (~90° angles).', 'Push through front heel to return cleanly.']
+        },
+        plank: {
+          muscles: 'Deep Core, Shoulders, Glutes',
+          breath: 'Slow steady breaths—never hold breath',
+          phases: ['BRACE CORE', 'HOLD ALIGNMENT'],
+          tips: ['Stack elbows directly under shoulders.', 'Draw belly button inward and squeeze glutes tight.', 'Keep neck neutral looking slightly ahead of hands.']
+        },
+        crunch: {
+          muscles: 'Upper & Lower Abs, Obliques',
+          breath: 'Exhale curling up · Inhale lowering',
+          phases: ['CURL UP', 'CONTROL DOWN'],
+          tips: ['Lead with your chest and ribs—do not yank your neck.', 'Pause briefly at the top squeeze for maximum tension.', 'Lower slowly with control instead of dropping.']
+        },
+        leg_raise: {
+          muscles: 'Lower Abs, Hip Flexors',
+          breath: 'Exhale raising legs · Inhale lowering',
+          phases: ['LIFT LEGS', 'SLOW LOWER'],
+          tips: ['Press lower back flat into the floor throughout.', 'Raise straight legs up to 90° without swinging.', 'Lower slowly and stop just above the floor.']
+        },
+        pullup: {
+          muscles: 'Lats, Upper Back, Biceps, Forearms',
+          breath: 'Exhale pulling up · Inhale lowering',
+          phases: ['PULL CHEST UP', 'CONTROLLED HANG'],
+          tips: ['Start from an active hang with shoulders pulled down.', 'Drive elbows down toward your ribs until chin clears bar.', 'Lower smoothly with full control—no kipping.']
+        },
+        dip: {
+          muscles: 'Triceps, Lower Chest, Front Shoulders',
+          breath: 'Inhale bending elbows · Exhale pressing up',
+          phases: ['LOWER HIPS', 'PRESS LOCKOUT'],
+          tips: ['Keep shoulders down away from ears.', 'Bend elbows to ~90° keeping them close to torso.', 'Press cleanly to lockout without locking harshly.']
+        },
+        burpee: {
+          muscles: 'Full Body, Legs, Chest, Cardio Engine',
+          breath: 'Exhale on jump · Steady rhythm',
+          phases: ['DROP TO PLANK', 'EXPLOSIVE JUMP'],
+          tips: ['Drop hands under shoulders and step or hop back smoothly.', 'Keep core tight in the plank position.', 'Land softly on the balls of your feet after each jump.']
+        },
+        bench_press: {
+          muscles: 'Chest, Triceps, Front Delts',
+          breath: 'Inhale lowering · Exhale pressing up',
+          phases: ['LOWER TO CHEST', 'PRESS UP'],
+          tips: ['Pin shoulder blades back and down into the bench.', 'Lower bar/dumbbells under control to mid-chest.', 'Press straight up while keeping feet planted firmly.']
+        },
+        deadlift: {
+          muscles: 'Hamstrings, Glutes, Back, Core',
+          breath: 'Brace & inhale · Exhale at lockout',
+          phases: ['HINGE HIPS', 'DRIVE HIPS FORWARD'],
+          tips: ['Keep a flat, neutral spine—never round your lower back.', 'Keep the weight close to your shins and thighs.', 'Stand tall by driving hips forward and squeezing glutes.']
+        },
+        curl: {
+          muscles: 'Biceps, Brachialis, Forearms',
+          breath: 'Exhale curling up · Inhale lowering',
+          phases: ['CURL & SQUEEZE', 'SLOW LOWER'],
+          tips: ['Keep elbows pinned neatly at your sides.', 'Curl smoothly without swinging your torso.', 'Lower slowly for a full stretch at the bottom.']
+        },
+        shoulder_press: {
+          muscles: 'Deltoids, Upper Chest, Triceps',
+          breath: 'Exhale pressing overhead · Inhale down',
+          phases: ['PRESS OVERHEAD', 'CONTROL DOWN'],
+          tips: ['Brace your core so your lower back does not arch.', 'Press smoothly overhead until arms are aligned by ears.', 'Lower with control back to shoulder level.']
+        },
+        tricep: {
+          muscles: 'Triceps (All 3 Heads)',
+          breath: 'Exhale extending · Inhale returning',
+          phases: ['EXTEND ARMS', 'CONTROL RETURN'],
+          tips: ['Keep upper arms locked in place—only elbows bend.', 'Squeeze triceps hard at full extension.', 'Return slowly without letting weight jerk elbows.']
+        },
+        glute_bridge: {
+          muscles: 'Glutes, Hamstrings, Lower Back',
+          breath: 'Exhale thrusting up · Inhale down',
+          phases: ['DRIVE HIPS UP', 'LOWER SOFTLY'],
+          tips: ['Plant feet hip-width apart close to glutes.', 'Drive through heels until torso forms a straight line.', 'Hold 1 second at the top squeeze before lowering.']
+        },
+        run: {
+          muscles: 'Legs, Calves, Heart & Lungs',
+          breath: 'Rhythmic 2-step inhale · 2-step exhale',
+          phases: ['QUICK CADENCE', 'LIGHT LANDING'],
+          tips: ['Keep posture tall with a slight forward lean from ankles.', 'Swing arms compactly at 90° without crossing midline.', 'Land lightly under your hips with steady cadence.']
+        },
+        cycling: {
+          muscles: 'Quads, Glutes, Calves, Cardio',
+          breath: 'Deep steady nasal/mouth rhythm',
+          phases: ['SMOOTH PEDAL', 'STEADY RPM'],
+          tips: ['Keep shoulders relaxed and back flat.', 'Push and pull smoothly through the full pedal stroke.', 'Maintain consistent cadence rather than grinding heavy gears.']
+        },
+        jump_rope: {
+          muscles: 'Calves, Shoulders, Coordination, Cardio',
+          breath: 'Light rhythmic breathing',
+          phases: ['LIGHT BOUNCE', 'FAST WRISTS'],
+          tips: ['Jump only 2–3 cm off the floor on balls of feet.', 'Keep elbows tucked and spin mainly from wrists.', 'Land softly with slight knee bend to protect joints.']
+        },
+        mountain_climber: {
+          muscles: 'Core, Hip Flexors, Shoulders, Cardio',
+          breath: 'Quick steady exhales on knee drives',
+          phases: ['DRIVE KNEE IN', 'SWITCH FAST'],
+          tips: ['Keep hands stacked directly beneath shoulders.', 'Keep hips level—avoid bouncing hips high up.', 'Drive knees swiftly toward chest with tight abs.']
+        },
+        yoga: {
+          muscles: 'Full Body Mobility, Spine, Hamstrings',
+          breath: 'Slow 4-second inhale · 4-second exhale',
+          phases: ['LENGTHEN SPINE', 'DEEP FLOW'],
+          tips: ['Move smoothly with your breath—never force a stretch.', 'Keep shoulders relaxed away from your ears.', 'Pause briefly in each posture to feel controlled release.']
+        }
+      };
+
+      function getExerciseCatalogEntryForQuest(q) {
+        if (!q) return null;
+        if (q.exerciseId) {
+          const direct = EXERCISE_CATALOG.find(item => item.id === q.exerciseId);
+          if (direct) return direct;
+        }
+        const t = String(q.title || '').toLowerCase();
+        const exact = EXERCISE_CATALOG.find(item => item.name.toLowerCase() === t);
+        if (exact) return exact;
+        const partial = EXERCISE_CATALOG.find(item => {
+          const nm = item.name.toLowerCase().split('(')[0].split('/')[0].trim();
+          return nm.length >= 4 && (t.includes(nm) || nm.includes(t));
+        });
+        return partial || null;
+      }
+
+      function getExerciseAnimKey(q) {
+        const ex = getExerciseCatalogEntryForQuest(q);
+        const id = ex ? ex.id : '';
+        const t = String((q && q.title) || '').toLowerCase();
+        if (NON_EXERCISE_IDS.has(id)) return null;
+        if (/water|hydrat|read|study|code|coding|journal|screen|meditat|breath|cold shower|sleep/.test(t) && !ex) return null;
+
+        if (['pushups', 'diamond_pushups', 'decline_pushups', 'pike_pushups'].includes(id) || /push-?up|dand/.test(t)) return 'pushup';
+        if (['squats', 'goblet_squats', 'barbell_squat', 'hack_squat', 'wall_sit'].includes(id) || /squat|wall sit|baithak/.test(t)) return 'squat';
+        if (['lunges', 'bulgarian_split_squat'].includes(id) || /lunge|split squat/.test(t)) return 'lunge';
+        if (['plank', 'side_plank', 'superman_hold', 'dead_bug'].includes(id) || /plank|superman|dead bug/.test(t)) return 'plank';
+        if (['situps', 'bicycle_crunches', 'russian_twists', 'reverse_crunches', 'cable_crunch', 'ab_wheel'].includes(id) || /sit-?up|crunch|twist|ab wheel/.test(t)) return 'crunch';
+        if (['leg_raises', 'hanging_leg_raises'].includes(id) || /leg raise/.test(t)) return 'leg_raise';
+        if (['pullups', 'lat_pulldown'].includes(id) || /pull-?up|chin-?up|pulldown/.test(t)) return 'pullup';
+        if (['dips', 'chest_dips'].includes(id) || /dips?/.test(t)) return 'dip';
+        if (['burpees', 'box_jumps'].includes(id) || /burpee|box jump/.test(t)) return 'burpee';
+        if (['bench_press', 'incline_bench_press', 'decline_bench_press', 'chest_fly', 'cable_crossover', 'close_grip_bench'].includes(id) || /bench|chest fly|pec deck|crossover/.test(t)) return 'bench_press';
+        if (['deadlift', 'rdl', 'barbell_row', 'seated_cable_row', 'one_arm_db_row', 't_bar_row', 'back_extensions', 'shrugs', 'straight_arm_pulldown'].includes(id) || /deadlift|rdl|row|shrug|back ext/.test(t)) return 'deadlift';
+        if (['dumbbell_curls', 'hammer_curls', 'barbell_curl', 'preacher_curl', 'incline_db_curl', 'cable_curl', 'concentration_curl', 'wrist_curls'].includes(id) || /curl|bicep/.test(t)) return 'curl';
+        if (['shoulder_press', 'arnold_press', 'lateral_raises', 'front_raises', 'rear_delt_fly', 'upright_row', 'face_pulls'].includes(id) || /shoulder|arnold|lateral|front raise|rear delt|face pull/.test(t)) return 'shoulder_press';
+        if (['tricep_pushdown', 'skull_crushers', 'overhead_tricep_ext', 'tricep_kickbacks'].includes(id) || /tricep|skull crusher|kickback/.test(t)) return 'tricep';
+        if (['glute_bridge', 'hip_thrust', 'leg_press', 'leg_extension', 'hamstring_curl', 'calf_raises', 'seated_calf_raises', 'hip_abduction'].includes(id) || /glute|hip thrust|leg press|leg ext|hamstring|calf|hip abd/.test(t)) return 'glute_bridge';
+        if (['mountain_climbers'].includes(id) || /mountain climber/.test(t)) return 'mountain_climber';
+        if (['cycling', 'rowing_machine'].includes(id) || /cycl|bike|rowing/.test(t)) return 'cycling';
+        if (['jump_rope', 'jumping_jacks', 'battle_ropes', 'shadow_boxing'].includes(id) || /jump|rope|boxing/.test(t)) return 'jump_rope';
+        if (['surya_namaskar', 'yoga', 'mobility_flow'].includes(id) || /surya|yoga|stretch|mobility/.test(t)) return 'yoga';
+        if (['running', 'jogging', 'incline_walk', 'walking', 'stair_climber', 'elliptical', 'stairs', 'high_knees', 'sunlight_walk', 'farmers_walk'].includes(id) || /run|jog|walk|stair|elliptical|high knee|cardio|sprint|farmer/.test(t)) return 'run';
+        if (ex && (ex.group === 'Strength' || ex.group === 'Cardio')) return 'pushup';
+        if (q && (q.stat === 'STR' || q.stat === 'AGI') && !/water|sleep|study|read/.test(t)) return 'squat';
+        return null;
+      }
+
+      function isExerciseQuest(q) {
+        return !!getExerciseAnimKey(q);
+      }
+
+      let exDemoRafId = null;
+      let exDemoQuestId = null;
+      let exDemoAnimKey = 'pushup';
+      let exDemoPlaying = true;
+      let exDemoSpeed = 1.0;
+      let exDemoPhaseTime = 0;
+      let exDemoLastTs = 0;
+
+      function stopExerciseDemoLoop() {
+        if (exDemoRafId) {
+          cancelAnimationFrame(exDemoRafId);
+          exDemoRafId = null;
+        }
+      }
+
+      function drawStickFigure(ctx, pts, opts = {}) {
+        const cyan = opts.color || '#38bdf8';
+        const glow = opts.glow || 'rgba(56,189,248,0.45)';
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = 10;
+
+        // Back limbs (slightly darker)
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 7;
+        const seg = (a, b) => {
+          if (!a || !b) return;
+          ctx.beginPath();
+          ctx.moveTo(a[0], a[1]);
+          ctx.lineTo(b[0], b[1]);
+          ctx.stroke();
+        };
+        if (pts.hip && pts.knee2 && pts.foot2) { seg(pts.hip, pts.knee2); seg(pts.knee2, pts.foot2); }
+        if (pts.shoulder && pts.elbow2 && pts.hand2) { seg(pts.shoulder, pts.elbow2); seg(pts.elbow2, pts.hand2); }
+
+        // Torso
+        ctx.strokeStyle = cyan;
+        ctx.lineWidth = 9;
+        seg(pts.hip, pts.shoulder);
+
+        // Front limbs
+        ctx.strokeStyle = '#67e8f9';
+        ctx.lineWidth = 7;
+        if (pts.hip && pts.knee1 && pts.foot1) { seg(pts.hip, pts.knee1); seg(pts.knee1, pts.foot1); }
+        if (pts.shoulder && pts.elbow1 && pts.hand1) { seg(pts.shoulder, pts.elbow1); seg(pts.elbow1, pts.hand1); }
+
+        // Head
+        if (pts.head) {
+          ctx.fillStyle = '#e0f2fe';
+          ctx.strokeStyle = cyan;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(pts.head[0], pts.head[1], 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Glowing joint nodes
+        ctx.fillStyle = '#a855f7';
+        ctx.shadowBlur = 6;
+        [pts.shoulder, pts.hip, pts.knee1, pts.elbow1].forEach(p => {
+          if (!p) return;
+          ctx.beginPath();
+          ctx.arc(p[0], p[1], 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      function renderExerciseDemoFrame(ts) {
+        const canvas = document.getElementById('ex-demo-canvas');
+        if (!canvas || document.getElementById('modal-exercise-demo')?.classList.contains('hidden')) {
+          exDemoRafId = null;
+          return;
+        }
+        if (!exDemoLastTs) exDemoLastTs = ts;
+        const dt = Math.min(0.05, (ts - exDemoLastTs) / 1000);
+        exDemoLastTs = ts;
+        if (exDemoPlaying) exDemoPhaseTime += dt * exDemoSpeed * 2.1;
+
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+
+        // Futuristic HUD Grid & Floor
+        ctx.strokeStyle = 'rgba(56,189,248,0.08)';
+        ctx.lineWidth = 1;
+        for (let x = 20; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 20; y < H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+        const floorY = 198;
+        ctx.strokeStyle = 'rgba(56,189,248,0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(30, floorY); ctx.lineTo(W - 30, floorY); ctx.stroke();
+
+        // Smooth 0..1..0 rep oscillator
+        const s = 0.5 - 0.5 * Math.cos(exDemoPhaseTime);
+        const phaseEl = document.getElementById('ex-demo-phase');
+        const prof = DEMO_PROFILES[exDemoAnimKey] || DEMO_PROFILES.pushup;
+        if (phaseEl && prof.phases) {
+          phaseEl.textContent = Math.sin(exDemoPhaseTime) >= 0 ? prof.phases[0] : prof.phases[1];
+        }
+
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const k = exDemoAnimKey;
+
+        if (k === 'pushup') {
+          const drop = s * 36;
+          const handX = 285, footX = 115;
+          const sh = [275, 132 + drop];
+          const hip = [192, 152 + drop * 0.55];
+          const knee = [152, 174 + drop * 0.25];
+          const elbow = [258 - s * 16, 162 + drop * 0.5];
+          const head = [302, 122 + drop];
+          drawStickFigure(ctx, { head, shoulder: sh, hip, knee1: knee, foot1: [footX, floorY - 3], elbow1: elbow, hand1: [handX, floorY - 3] });
+        } else if (k === 'plank') {
+          const breathe = Math.sin(exDemoPhaseTime * 1.3) * 2.5;
+          drawStickFigure(ctx, {
+            head: [305, 138 + breathe], shoulder: [278, 146 + breathe], hip: [195, 154 + breathe * 0.5],
+            knee1: [152, 175], foot1: [110, floorY - 3], elbow1: [276, floorY - 6], hand1: [304, floorY - 4]
+          });
+        } else if (k === 'squat') {
+          const d = s * 46;
+          const hip = [205 - s * 22, 118 + d];
+          const sh = [212 + s * 6, 70 + d * 0.92];
+          const head = [216 + s * 10, 48 + d * 0.92];
+          const knee = [226 + s * 14, 156 + d * 0.15];
+          const foot = [218, floorY - 3];
+          const hand = [258 + s * 18, 84 + d * 0.75];
+          const elbow = [236 + s * 10, 94 + d * 0.8];
+          drawStickFigure(ctx, { head, shoulder: sh, hip, knee1: knee, foot1: foot, knee2: [knee[0] - 8, knee[1]], foot2: [foot[0] - 12, foot[1]], elbow1: elbow, hand1: hand });
+        } else if (k === 'lunge') {
+          const d = s * 36;
+          const hip = [215, 122 + d];
+          const sh = [218, 72 + d];
+          const head = [220, 50 + d];
+          drawStickFigure(ctx, {
+            head, shoulder: sh, hip,
+            knee1: [262, 156 + d * 0.2], foot1: [266, floorY - 3],
+            knee2: [176, 156 + d * 0.85], foot2: [148, floorY - 3],
+            elbow1: [204, 102 + d], hand1: [215, 122 + d]
+          });
+        } else if (k === 'crunch') {
+          const c = s * 38;
+          const hip = [195, floorY - 8];
+          const sh = [142 + c * 0.75, floorY - 16 - c];
+          const head = [122 + c * 0.85, floorY - 22 - c * 1.15];
+          drawStickFigure(ctx, {
+            head, shoulder: sh, hip,
+            knee1: [242, 154], foot1: [272, floorY - 3],
+            knee2: [248, 158], foot2: [278, floorY - 3],
+            elbow1: [162 + c * 0.7, floorY - 36 - c], hand1: [134 + c * 0.8, floorY - 24 - c * 1.1]
+          });
+        } else if (k === 'leg_raise') {
+          const ang = lerp(0.12, 1.45, s);
+          const hip = [205, floorY - 8];
+          const len = 84;
+          const foot = [hip[0] + Math.cos(ang) * len, hip[1] - Math.sin(ang) * len];
+          const knee = [hip[0] + Math.cos(ang) * (len * 0.5), hip[1] - Math.sin(ang) * (len * 0.5)];
+          drawStickFigure(ctx, {
+            head: [122, floorY - 16], shoulder: [146, floorY - 12], hip,
+            knee1: knee, foot1: foot, elbow1: [170, floorY - 6], hand1: [200, floorY - 4]
+          });
+        } else if (k === 'pullup') {
+          // Pull-up bar
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(140, 34); ctx.lineTo(300, 34); ctx.stroke();
+          const up = s * 44;
+          const sh = [220, 106 - up];
+          const head = [220, 84 - up];
+          const hip = [220, 154 - up];
+          drawStickFigure(ctx, {
+            head, shoulder: sh, hip,
+            knee1: [226, 182 - up * 0.8], foot1: [216, 196 - up * 0.7],
+            elbow1: [186 - s * 14, 72 - up * 0.3], hand1: [195, 36],
+            elbow2: [254 + s * 14, 72 - up * 0.3], hand2: [245, 36]
+          });
+        } else if (k === 'dip') {
+          // Bench
+          ctx.fillStyle = 'rgba(148,163,184,0.28)'; ctx.fillRect(110, 148, 72, 12);
+          ctx.fillRect(118, 160, 8, 38); ctx.fillRect(166, 160, 8, 38);
+          const d = s * 28;
+          const sh = [194, 118 + d];
+          const hip = [212, 152 + d];
+          drawStickFigure(ctx, {
+            head: [196, 96 + d], shoulder: sh, hip,
+            knee1: [256, 162 + d * 0.2], foot1: [286, floorY - 3],
+            elbow1: [176 - s * 8, 132 + d * 0.45], hand1: [178, 148]
+          });
+        } else if (k === 'burpee') {
+          const ph = (exDemoPhaseTime % (Math.PI * 2)) / (Math.PI * 2);
+          if (ph < 0.5) {
+            const t = ph * 2;
+            const drop = Math.sin(t * Math.PI) * 30;
+            drawStickFigure(ctx, {
+              head: [298, 126 + drop], shoulder: [272, 136 + drop], hip: [194, 154 + drop * 0.5],
+              knee1: [154, 174], foot1: [118, floorY - 3], elbow1: [262, 166 + drop * 0.3], hand1: [282, floorY - 3]
+            });
+          } else {
+            const jump = Math.sin((ph - 0.5) * 2 * Math.PI) * 44;
+            drawStickFigure(ctx, {
+              head: [220, 48 - jump], shoulder: [220, 72 - jump], hip: [220, 120 - jump],
+              knee1: [216, 158 - jump], foot1: [214, floorY - 3 - jump],
+              knee2: [226, 158 - jump], foot2: [228, floorY - 3 - jump],
+              elbow1: [200, 46 - jump], hand1: [194, 22 - jump],
+              elbow2: [240, 46 - jump], hand2: [246, 22 - jump]
+            });
+          }
+        } else if (k === 'bench_press') {
+          // Flat bench
+          ctx.fillStyle = 'rgba(148,163,184,0.3)'; ctx.fillRect(130, 156, 150, 10);
+          ctx.fillRect(145, 166, 8, 32); ctx.fillRect(255, 166, 8, 32);
+          const up = s * 44;
+          const sh = [178, 146];
+          const hand = [178, 126 - up];
+          const elbow = [166, 152 - up * 0.45];
+          drawStickFigure(ctx, {
+            head: [148, 144], shoulder: sh, hip: [242, 148],
+            knee1: [284, 156], foot1: [288, floorY - 3],
+            elbow1: elbow, hand1: hand
+          });
+          // Barbell
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(hand[0] - 14, hand[1]); ctx.lineTo(hand[0] + 14, hand[1]); ctx.stroke();
+          ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(hand[0], hand[1], 8, 0, Math.PI * 2); ctx.fill();
+        } else if (k === 'deadlift') {
+          const bend = 1 - s;
+          const hip = [196 - bend * 20, 118 + bend * 20];
+          const sh = [204 + bend * 40, 70 + bend * 46];
+          const head = [208 + bend * 52, 48 + bend * 48];
+          const hand = [212 + bend * 38, 126 + bend * 52];
+          drawStickFigure(ctx, {
+            head, shoulder: sh, hip,
+            knee1: [216 + bend * 8, 158], foot1: [212, floorY - 3],
+            elbow1: [lerp(sh[0], hand[0], 0.5), lerp(sh[1], hand[1], 0.5)], hand1: hand
+          });
+          ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(hand[0], hand[1] + 4, 10, 0, Math.PI * 2); ctx.fill();
+        } else if (k === 'curl') {
+          const ang = lerp(1.3, -1.0, s);
+          const sh = [215, 74];
+          const elbow = [215, 112];
+          const hand = [elbow[0] + Math.cos(ang) * 32, elbow[1] + Math.sin(ang) * 32];
+          drawStickFigure(ctx, {
+            head: [215, 50], shoulder: sh, hip: [215, 124],
+            knee1: [210, 162], foot1: [208, floorY - 3],
+            knee2: [222, 162], foot2: [224, floorY - 3],
+            elbow1: elbow, hand1: hand
+          });
+          ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(hand[0], hand[1], 6, 0, Math.PI * 2); ctx.fill();
+        } else if (k === 'shoulder_press') {
+          const up = s * 46;
+          const sh = [220, 76];
+          const handL = [184, 72 - up];
+          const handR = [256, 72 - up];
+          drawStickFigure(ctx, {
+            head: [220, 52], shoulder: sh, hip: [220, 124],
+            knee1: [212, 162], foot1: [210, floorY - 3],
+            knee2: [228, 162], foot2: [230, floorY - 3],
+            elbow1: [182, 92 - up * 0.5], hand1: handL,
+            elbow2: [258, 92 - up * 0.5], hand2: handR
+          });
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath(); ctx.arc(handL[0], handL[1], 6, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(handR[0], handR[1], 6, 0, Math.PI * 2); ctx.fill();
+        } else if (k === 'tricep') {
+          const ang = lerp(-0.5, 1.35, s);
+          const sh = [212, 74];
+          const elbow = [224, 108];
+          const hand = [elbow[0] + Math.cos(ang) * 32, elbow[1] + Math.sin(ang) * 32];
+          drawStickFigure(ctx, {
+            head: [215, 50], shoulder: sh, hip: [210, 124],
+            knee1: [214, 162], foot1: [212, floorY - 3],
+            elbow1: elbow, hand1: hand
+          });
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(hand[0], 24); ctx.lineTo(hand[0], hand[1]); ctx.stroke();
+        } else if (k === 'glute_bridge') {
+          const lift = s * 36;
+          drawStickFigure(ctx, {
+            head: [130, floorY - 15], shoulder: [154, floorY - 10], hip: [204, floorY - 10 - lift],
+            knee1: [254, floorY - 46 - lift * 0.15], foot1: [272, floorY - 3],
+            elbow1: [180, floorY - 5], hand1: [212, floorY - 4]
+          });
+        } else if (k === 'mountain_climber') {
+          const sw = Math.sin(exDemoPhaseTime * 1.8);
+          drawStickFigure(ctx, {
+            head: [300, 124], shoulder: [274, 134], hip: [198, 148],
+            elbow1: [278, 166], hand1: [284, floorY - 3],
+            knee1: [195 + sw * 38, 166], foot1: [156 + sw * 40, floorY - 3],
+            knee2: [195 - sw * 38, 166], foot2: [156 - sw * 40, floorY - 3]
+          });
+        } else if (k === 'cycling') {
+          const a = exDemoPhaseTime * 2.0;
+          const cx = 236, cy = 172, r = 18;
+          ctx.strokeStyle = 'rgba(148,163,184,0.4)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+          const f1 = [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+          const f2 = [cx - Math.cos(a) * r, cy - Math.sin(a) * r];
+          const hip = [190, 126];
+          drawStickFigure(ctx, {
+            head: [248, 72], shoulder: [232, 92], hip,
+            elbow1: [258, 108], hand1: [282, 114],
+            knee1: [lerp(hip[0], f1[0], 0.5) + 14, lerp(hip[1], f1[1], 0.5) - 10], foot1: f1,
+            knee2: [lerp(hip[0], f2[0], 0.5) + 14, lerp(hip[1], f2[1], 0.5) - 10], foot2: f2
+          });
+        } else if (k === 'jump_rope') {
+          const j = Math.abs(Math.sin(exDemoPhaseTime * 1.9)) * 22;
+          const open = Math.abs(Math.sin(exDemoPhaseTime * 1.4));
+          drawStickFigure(ctx, {
+            head: [220, 52 - j], shoulder: [220, 74 - j], hip: [220, 122 - j],
+            knee1: [212 - open * 10, 160 - j], foot1: [208 - open * 16, floorY - 3 - j],
+            knee2: [228 + open * 10, 160 - j], foot2: [232 + open * 16, floorY - 3 - j],
+            elbow1: [194 - open * 12, 96 - j - open * 24], hand1: [176 - open * 16, 104 - j - open * 44],
+            elbow2: [246 + open * 12, 96 - j - open * 24], hand2: [264 + open * 16, 104 - j - open * 44]
+          });
+        } else if (k === 'yoga') {
+          const flow = s;
+          const hip = [220, 134 - flow * 30];
+          const sh = [180 + flow * 40, 146 - flow * 66];
+          const head = [166 + flow * 54, 152 - flow * 92];
+          drawStickFigure(ctx, {
+            head, shoulder: sh, hip,
+            knee1: [246, 164 - flow * 4], foot1: [262, floorY - 3],
+            elbow1: [164 + flow * 38, 174 - flow * 122], hand1: [152 + flow * 46, floorY - 3 - flow * 162]
+          });
+        } else {
+          // Running / Cardio stride
+          const a = exDemoPhaseTime * 2.2;
+          const sw = Math.sin(a);
+          const bob = Math.abs(Math.cos(a)) * 8;
+          const hip = [220, 122 - bob];
+          const sh = [228, 74 - bob];
+          drawStickFigure(ctx, {
+            head: [234, 52 - bob], shoulder: sh, hip,
+            knee1: [220 + sw * 26, 158 - bob - Math.max(0, sw) * 14], foot1: [214 + sw * 38, floorY - 4 - Math.max(0, -sw) * 16],
+            knee2: [220 - sw * 26, 158 - bob - Math.max(0, -sw) * 14], foot2: [214 - sw * 38, floorY - 4 - Math.max(0, sw) * 16],
+            elbow1: [226 - sw * 22, 102 - bob], hand1: [242 - sw * 26, 110 - bob - sw * 12],
+            elbow2: [226 + sw * 22, 102 - bob], hand2: [242 + sw * 26, 110 - bob + sw * 12]
+          });
+        }
+
+        exDemoRafId = requestAnimationFrame(renderExerciseDemoFrame);
+      }
+
+      function renderExerciseDemoQuestControls() {
+        const q = state.quests.find(item => item.id === exDemoQuestId);
+        const box = document.getElementById('ex-demo-quest-box');
+        if (!q || !box) {
+          if (box) box.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+        const reward = getQuestBaseReward(q);
+        const qPct = Math.min(100, Math.round((q.current / Math.max(1, q.target)) * 100));
+        const stepBig = q.target >= 20 ? Math.max(5, Math.round(q.target / 5)) : 1;
+        document.getElementById('ex-demo-progress-text').textContent = `[ ${q.current} / ${q.target} ${q.unit} ]`;
+        document.getElementById('ex-demo-reward-text').textContent = `+${reward.xp} XP · +${reward.gold}G`;
+        const bar = document.getElementById('ex-demo-progress-bar');
+        bar.style.width = `${qPct}%`;
+        bar.className = q.completed ? 'h-full progress-bar-complete' : 'h-full progress-bar-fill';
+
+        const act = document.getElementById('ex-demo-actions');
+        if (q.completed) {
+          act.innerHTML = `
+            <div class="flex-1 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold text-center uppercase tracking-wider">Quest Cleared ✓</div>
+            <button data-demo-act="undo" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">Undo</button>`;
+        } else {
+          act.innerHTML = `
+            <button data-demo-act="dec" data-amt="1" type="button" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-rose-500/40 text-rose-200 text-xs font-bold">-1</button>
+            <button data-demo-act="inc" data-amt="1" type="button" class="px-3 py-2 rounded-xl bg-slate-950 border border-cyan-500/35 text-cyan-200 text-xs font-bold">+1</button>
+            ${stepBig > 1 ? `<button data-demo-act="inc" data-amt="${stepBig}" type="button" class="px-3 py-2 rounded-xl bg-slate-950 border border-cyan-500/35 text-cyan-200 text-xs font-bold">+${stepBig}</button>` : ''}
+            <button data-demo-act="complete" type="button" class="flex-1 btn-system py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider">Complete</button>`;
+        }
+      }
+
+      function openExerciseDemoModal(q) {
+        if (!q) return;
+        const animKey = getExerciseAnimKey(q) || 'pushup';
+        const ex = getExerciseCatalogEntryForQuest(q);
+        const prof = DEMO_PROFILES[animKey] || DEMO_PROFILES.pushup;
+
+        exDemoQuestId = q.id;
+        exDemoAnimKey = animKey;
+        exDemoPlaying = true;
+        exDemoPhaseTime = 0;
+        exDemoLastTs = 0;
+
+        document.getElementById('ex-demo-rank').textContent = `${q.rank || 'E'}-RANK`;
+        document.getElementById('ex-demo-stat').textContent = q.stat || 'STR';
+        document.getElementById('ex-demo-group').textContent = ex ? `${ex.group} · ${ex.diff}` : 'EXERCISE DEMO';
+        document.getElementById('ex-demo-title').textContent = q.title;
+        document.getElementById('ex-demo-muscles').textContent = prof.muscles;
+        document.getElementById('ex-demo-breath').textContent = prof.breath;
+        document.getElementById('ex-demo-tips').innerHTML = prof.tips.map(t => `<li>${escHtml(t)}</li>`).join('');
+        document.getElementById('ex-demo-play-lbl').textContent = 'Pause';
+        renderExerciseDemoQuestControls();
+
+        openModal('modal-exercise-demo');
+        if (window.lucide) window.lucide.createIcons();
+        stopExerciseDemoLoop();
+        exDemoRafId = requestAnimationFrame(renderExerciseDemoFrame);
+        playTone('click');
+      }
+
+      document.getElementById('btn-close-ex-demo')?.addEventListener('click', () => {
+        stopExerciseDemoLoop();
+        closeModal('modal-exercise-demo');
+      });
+      document.getElementById('modal-exercise-demo')?.addEventListener('click', (e) => {
+        if (e.target.id === 'modal-exercise-demo') {
+          stopExerciseDemoLoop();
+          closeModal('modal-exercise-demo');
+        }
+      });
+      document.getElementById('btn-ex-demo-play')?.addEventListener('click', () => {
+        exDemoPlaying = !exDemoPlaying;
+        document.getElementById('ex-demo-play-lbl').textContent = exDemoPlaying ? 'Pause' : 'Play';
+        playTone('click');
+      });
+      document.querySelectorAll('.ex-speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          exDemoSpeed = parseFloat(btn.dataset.demoSpeed) || 1;
+          document.querySelectorAll('.ex-speed-btn').forEach(b => {
+            const on = b === btn;
+            b.className = on
+              ? 'ex-speed-btn px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/25 text-cyan-200'
+              : 'ex-speed-btn px-2 py-0.5 rounded-full text-[10px] font-bold text-slate-400 hover:text-white';
+          });
+          playTone('click');
+        });
+      });
+      document.getElementById('ex-demo-actions')?.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-demo-act]');
+        if (!b || !exDemoQuestId) return;
+        const act = b.dataset.demoAct;
+        const q = state.quests.find(item => item.id === exDemoQuestId);
+        if (!q) return;
+        if (act === 'dec') {
+          const amt = Number(b.dataset.amt) || 1;
+          q.current = Math.max(0, Number(((Number(q.current) || 0) - amt).toFixed(2)));
+          saveState(); renderAll(); renderExerciseDemoQuestControls(); playTone('click');
+        } else if (act === 'inc') {
+          const amt = Number(b.dataset.amt) || 1;
+          q.current = Math.min(q.target, (Number(q.current) || 0) + amt);
+          if (q.current >= q.target && !q.completed) completeQuestObj(q);
+          else { saveState(); renderAll(); playTone('click'); }
+          renderExerciseDemoQuestControls();
+        } else if (act === 'complete') {
+          if (!q.completed) {
+            if (state.verifyEnabled) {
+              stopExerciseDemoLoop();
+              closeModal('modal-exercise-demo');
+              openVerifyQuestModal(q);
+            } else {
+              completeQuestObj(q, Math.max(q.target, q.current));
+              renderExerciseDemoQuestControls();
+            }
+          }
+        } else if (act === 'undo') {
+          if (q.completed) revertQuestReward(q);
+          q.completed = false; q.current = 0;
+          saveState(); renderAll(); renderExerciseDemoQuestControls();
+        }
+      });
 
       let selectedExerciseCat = 'All';
       let selectedExerciseEnv = 'home';
@@ -4753,6 +5483,7 @@
 
         const newQ = {
           id: 'q_' + Date.now(),
+          exerciseId: ex.id,
           title,
           current: 0,
           target,
@@ -4777,7 +5508,7 @@
         saveState();
         renderAll();
         syncNewQuestFromExercise();
-        document.getElementById('nq-mandatory').checked = true;
+        document.getElementById('nq-mandatory').checked = false;
         closeModal('modal-add-quest');
         playTone('click');
         showToast('[ NEW QUEST REGISTERED ]', `Added "${title}" (${target} ${unit} · +${scaled.displayGold}G).`, 'cyan');
@@ -6002,15 +6733,249 @@
         return 'neutral';
       }
 
-      function isOutOfScopePrompt(text) {
-        const p = (text || '').toLowerCase();
-        const onTopic = /(quest|routine|habit|workout|pushup|push-up|squat|situp|sit-up|pullup|pull-up|plank|burpee|lunge|dip|yoga|surya|jump|stair|run|running|cardio|walk|step|sleep|water|hydrat|read|study|focus|exam|work|streak|rank|level|xp|stat|str|agi|vit|int|per|discipline|goal|procrastinat|morning|night|evening|gym|diet|stretch|breath|meditat|mindset|feel|sad|happy|tired|stressed|angry|anxious|overwhelmed|proud|excited|failed|motivat|coach|help|hi|hello|hey|thanks|thank you|rep|reps|set|sets|session|training|treaning|exercise|excersize|exersize|target|targets|plan|swap|replace|change|edit|update|round|multiple|even|end with|height|weight|bmi|age|theme|color|colour|glass|transparent|language|police|army|military|agniveer|crpf|bsf|cisf|ssc|km|min|sec|gold|coin|reward|history|month|consistency|reset|remove|delete|add|show|list|profile|harder|easier|tougher|lighter)/;
-        const offTopic = /\b(politics|election|president|prime minister|crypto|stock|bitcoin|invest|tax|lawyer|legal|hack|password|cheat|crack|code my|python script|javascript homework|write an essay|translate|weather|cricket score|movie download|girlfriend|boyfriend|recipe|joke|poem|math problem|solve this equation)\b/;
-        if (offTopic.test(p)) return true;
-        const hasIndicScript = /[\u0900-\u0D7F]/.test(p);
-        const hasHinglishVerb = /\b(badha|bahda|bada|kam|ghata|kar\s*do|kardo|kari\s*do|karo|vadhar|ochhu|daud|dand|pani|paani|bis|bees|das|dus|pachas|tis|chalis|plan|rep|reps)\b/.test(p);
-        if (p.length > 22 && !onTopic.test(p) && !hasIndicScript && !hasHinglishVerb) return true;
+      function isOutOfScopePrompt() {
+        // Restrictions removed: AI can freely answer any topic
         return false;
+      }
+
+      // ================= APP INTEGRITY GUARD (BLOCKS ACTIONS AGAINST ASCEND OS) =================
+      function isAgainstAppCommand(text) {
+        const p = (text || '').toLowerCase();
+        // Block wiping/destroying app data, clearing storage, or breaking/uninstalling the app
+        if (/\b(wipe|erase|destroy|corrupt|break|crash|sabotage|uninstall|disable|kill)\s+(the\s+)?(app|ascend|all\s+data|everything|localstorage|storage|database|history|account)\b/.test(p)) return true;
+        if (/\b(factory\s*reset|reset\s+all\s+data|delete\s+all\s+(data|quests|history|stats|progress)|clear\s+localstorage|clear\s+all\s+data)\b/.test(p)) return true;
+        // Block cheating / faking XP, Gold, Level, Rank, or Streak
+        if (/\b(hack|cheat|fake|exploit|bypass|tamper|spoof)\b/.test(p) && /\b(app|ascend|xp|gold|coin|level|rank|streak|stat|quest|system)\b/.test(p)) return true;
+        if (/\b(give\s+me|add|set\s+my|boost\s+my)\s+\d{3,}\s*(xp|gold|coins?|levels?|streak)\b/.test(p)) return true;
+        if (/\b(set|change|make)\s+(my\s+)?(level|rank|xp|gold|streak)\s+(to\s+)?(99+|100+|999+|max|s-?rank|monarch|infinite|unlimited)\b/.test(p)) return true;
+        // Block code injection / modifying app source code
+        if (/(<script\b|javascript:|eval\s*\(|document\.cookie|localstorage\.clear|window\.location\s*=|modify\s+app\s+code|edit\s+source\s+code)/i.test(text || '')) return true;
+        return false;
+      }
+
+      // ================= SAFE IN-APP AI ACTION EXECUTOR (WHITELISTED) =================
+      function executeWhitelistedAiAction(actionType, params = {}) {
+        const type = String(actionType || '').toUpperCase().trim();
+        if (type === 'NAVIGATE') {
+          const tabMap = {
+            quests: 'quests', quest: 'quests', home: 'quests',
+            tracker: 'tracker', track: 'tracker', run: 'tracker', running: 'tracker', gps: 'tracker', steps: 'tracker',
+            focus: 'focus', timer: 'focus', pomodoro: 'focus',
+            status: 'status', stats: 'status', profile: 'status', analytics: 'status',
+            shop: 'shop', store: 'shop', rewards: 'shop',
+            ai: 'ai', coach: 'ai'
+          };
+          const rawTarget = String(params.tab || params.target || '').toLowerCase().trim();
+          if (rawTarget === 'settings') {
+            if (typeof openModal === 'function') openModal('modal-quick-settings');
+            return 'Opened Settings.';
+          }
+          if (rawTarget === 'models' || rawTarget === 'local-ai') {
+            if (typeof renderLocalAiModelsModal === 'function') renderLocalAiModelsModal();
+            if (typeof openModal === 'function') openModal('modal-local-ai-models');
+            return 'Opened Local AI Models.';
+          }
+          if (rawTarget === 'voice' || rawTarget === 'tinyasr') {
+            if (typeof openTinyAsrPacksModal === 'function') openTinyAsrPacksModal();
+            return 'Opened TinyASR Offline Voice Packs.';
+          }
+          const mapped = tabMap[rawTarget];
+          if (mapped && typeof switchTab === 'function') {
+            switchTab(mapped);
+            return `Opened the **${mapped.toUpperCase()}** tab.`;
+          }
+          return '';
+        }
+        if (type === 'LOG_WATER') {
+          const count = Math.max(1, Math.min(8, parseInt(params.glasses || params.amount || 1, 10) || 1));
+          const btn = document.getElementById('btn-water-plus');
+          let added = 0;
+          for (let i = 0; i < count; i++) {
+            if ((state.waterGlasses || 0) >= TRACK_WATER_MAX) break;
+            if (btn) btn.click();
+            added++;
+          }
+          return added > 0
+            ? `Logged **+${added} glass${added > 1 ? 'es' : ''} of water** (${state.waterGlasses}/${TRACK_WATER_MAX} today).`
+            : `Your hydration tracker is already full (${TRACK_WATER_MAX}/${TRACK_WATER_MAX} glasses today)!`;
+        }
+        if (type === 'LOG_SLEEP') {
+          const hrs = Math.max(1, Math.min(16, parseFloat(params.hours || params.amount || 7.5) || 7.5));
+          state.sleepHours = Number(hrs.toFixed(1));
+          saveState();
+          if (typeof renderWaterAndSleep === 'function') renderWaterAndSleep();
+          if (!state.sleepLoggedToday) {
+            document.getElementById('btn-sleep-log')?.click();
+            return `Logged **${state.sleepHours} hours of sleep** and added your VIT XP!`;
+          }
+          return `Updated your sleep hours to **${state.sleepHours} hrs** (today's sleep XP was already logged).`;
+        }
+        if (type === 'START_FOCUS') {
+          const mins = Math.max(1, Math.min(180, parseInt(params.minutes || params.duration || 25, 10) || 25));
+          if (typeof stopFocusTimer === 'function' && focusRunning) stopFocusTimer();
+          focusDurationSec = mins * 60;
+          focusRemainingSec = focusDurationSec;
+          if (typeof updateFocusDisplay === 'function') updateFocusDisplay();
+          if (typeof switchTab === 'function') switchTab('focus');
+          document.getElementById('btn-focus-start')?.click();
+          return `Started a **${mins}-minute Focus Timer**!`;
+        }
+        if (type === 'PAUSE_FOCUS') {
+          document.getElementById('btn-focus-pause')?.click();
+          return `Paused the Focus Timer.`;
+        }
+        if (type === 'RESET_FOCUS') {
+          document.getElementById('btn-focus-reset')?.click();
+          return `Reset the Focus Timer.`;
+        }
+        if (type === 'ADD_QUEST') {
+          const title = String(params.title || '').trim().slice(0, 80);
+          if (!title) return '';
+          const target = Math.max(1, Math.min(10000, parseFloat(params.target || 15) || 15));
+          const unit = String(params.unit || 'min').trim().slice(0, 16);
+          const statRaw = String(params.stat || 'INT').toUpperCase().trim();
+          const stat = ['STR', 'AGI', 'VIT', 'INT', 'PER'].includes(statRaw) ? statRaw : 'INT';
+          state.quests.push({
+            id: 'q_ai_cmd_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+            title,
+            current: 0,
+            target,
+            unit,
+            stat,
+            rank: getQuestRankCodeForLevel(state.level),
+            mandatory: false,
+            completed: false
+          });
+          saveState();
+          renderAll();
+          playTone('complete');
+          showToast('[ QUEST ADDED ]', `Added "${title}" (${target} ${unit})`, 'emerald');
+          return `Added quest **${title}** (${target} ${unit} · ${stat}).`;
+        }
+        if (type === 'COMPLETE_QUEST') {
+          const qQuery = String(params.query || params.title || '').toLowerCase().trim();
+          if (!qQuery) return '';
+          const qObj = state.quests.find(q => !q.completed && (q.title.toLowerCase().includes(qQuery) || qQuery.includes(q.title.toLowerCase().split('/')[0].trim())));
+          if (qObj) {
+            completeQuestObj(qObj, Math.max(qObj.target, qObj.current || qObj.target));
+            return `Marked **${qObj.title}** complete and added your XP & Gold!`;
+          }
+          return '';
+        }
+        if (type === 'SET_THEME') {
+          const tMap = { cyan: 'cyan', blue: 'cyan', violet: 'violet', purple: 'violet', crimson: 'crimson', red: 'crimson', emerald: 'emerald', green: 'emerald' };
+          const theme = tMap[String(params.theme || '').toLowerCase().trim()];
+          if (theme) {
+            state.theme = theme;
+            saveState();
+            renderHeader();
+            if (typeof applyCustomThemeVars === 'function') applyCustomThemeVars();
+            return `Switched app theme to **${theme.toUpperCase()}**.`;
+          }
+          return '';
+        }
+        if (type === 'SET_LANG') {
+          const lMap = { english: 'en', en: 'en', hindi: 'hi', hi: 'hi', gujarati: 'gu', gu: 'gu', marathi: 'mr', mr: 'mr', tamil: 'ta', ta: 'ta', telugu: 'te', te: 'te', bengali: 'bn', bn: 'bn', punjabi: 'pa', pa: 'pa', kannada: 'kn', kn: 'kn', malayalam: 'ml', ml: 'ml', odia: 'or', or: 'or' };
+          const code = lMap[String(params.lang || '').toLowerCase().trim()];
+          if (code) {
+            state.language = code;
+            saveState();
+            applyLanguage();
+            if (typeof renderQuickSettings === 'function') renderQuickSettings();
+            return `Switched app language to **${(LANG_LABELS && LANG_LABELS[code]) || code.toUpperCase()}**.`;
+          }
+          return '';
+        }
+        return '';
+      }
+
+      function tryExecuteDirectAppCommand(rawText) {
+        const raw = (rawText || '').trim();
+        const p = raw.toLowerCase();
+
+        // 1. Existing rich workout/plan/quest/theme/language commands
+        const planReply = tryApplyAiPlanCommand(raw);
+        if (planReply) return planReply;
+
+        // 2. Navigate / open tabs & modals
+        const navMatch = p.match(/^(?:please\s+)?(?:open|go\s+to|show|switch\s+to)\s+(?:my\s+|the\s+)?(quests?|tracker|track|running|run|focus|timer|status|stats|profile|shop|store|settings|models|local\s*ai|voice\s*packs?|tinyasr)(?:\s+tab|\s+page|\s+screen)?$/i);
+        if (navMatch) {
+          let target = navMatch[1].replace(/\s+/g, '');
+          if (target.startsWith('voice')) target = 'voice';
+          if (target === 'localai') target = 'models';
+          const msg = executeWhitelistedAiAction('NAVIGATE', { tab: target });
+          if (msg) return { mood: 'Action Done', text: msg, quest: null };
+        }
+
+        // 3. Log water ("log 2 glasses of water", "add 1 glass water", "drank 2 glasses of water")
+        if (/\b(log|add|drank|drink)\b/.test(p) && /\b(water|glass|glasses|hydration|pani|paani)\b/.test(p) && !/\bquest\b/.test(p)) {
+          const numM = p.match(/(\d+)/);
+          const glasses = numM ? Math.max(1, Math.min(8, parseInt(numM[1], 10))) : 1;
+          const msg = executeWhitelistedAiAction('LOG_WATER', { glasses });
+          if (msg) return { mood: 'Hydration Logged', text: msg, quest: null };
+        }
+
+        // 4. Log sleep ("log 7.5 hours sleep", "slept 8 hours")
+        if (/\b(log|add|slept)\b/.test(p) && /\b(sleep|slept|hours?|hrs?)\b/.test(p) && !/\bquest\b/.test(p)) {
+          const hrM = p.match(/(\d+(?:\.\d+)?)/);
+          if (hrM) {
+            const msg = executeWhitelistedAiAction('LOG_SLEEP', { hours: parseFloat(hrM[1]) });
+            if (msg) return { mood: 'Sleep Logged', text: msg, quest: null };
+          }
+        }
+
+        // 5. Focus timer controls ("start 25 min focus", "start focus timer", "pause focus", "reset focus")
+        if (/\b(start|begin|launch)\b/.test(p) && /\b(focus|pomodoro|timer)\b/.test(p)) {
+          const minM = p.match(/(\d+)\s*(?:min|mins|minute|minutes|m\b)/);
+          const mins = minM ? parseInt(minM[1], 10) : 25;
+          const msg = executeWhitelistedAiAction('START_FOCUS', { minutes: mins });
+          if (msg) return { mood: 'Focus Started', text: msg, quest: null };
+        }
+        if (/\b(pause|stop)\b/.test(p) && /\b(focus|pomodoro|timer)\b/.test(p)) {
+          const msg = executeWhitelistedAiAction('PAUSE_FOCUS');
+          if (msg) return { mood: 'Focus Paused', text: msg, quest: null };
+        }
+        if (/\breset\b/.test(p) && /\b(focus|pomodoro|timer)\b/.test(p)) {
+          const msg = executeWhitelistedAiAction('RESET_FOCUS');
+          if (msg) return { mood: 'Focus Reset', text: msg, quest: null };
+        }
+
+        // 6. Add custom quest ("add quest: read 20 pages", "create a 30 min study quest")
+        const addQM = raw.match(/^(?:please\s+)?(?:add|create|make|new)\s+(?:a\s+)?(?:new\s+)?quest\s*[:\-]?\s*(.+)$/i);
+        if (addQM && addQM[1].trim().length >= 2) {
+          const body = addQM[1].trim();
+          const amtM = body.match(/(\d+(?:\.\d+)?)\s*(min|mins|minutes|km|m|pages?|reps?|glasses?|hrs?|hours?|sets?)\b/i);
+          const target = amtM ? parseFloat(amtM[1]) : 15;
+          const unit = amtM ? amtM[2].toLowerCase().replace(/^minutes?$/, 'min').replace(/^mins$/, 'min').replace(/^hours?$/, 'hr') : 'min';
+          let stat = 'INT';
+          if (/pushup|squat|gym|lift|pullup|plank|workout|strength/i.test(body)) stat = 'STR';
+          else if (/run|walk|jog|cardio|sprint|steps|cycle/i.test(body)) stat = 'AGI';
+          else if (/water|sleep|stretch|yoga|eat|diet|health/i.test(body)) stat = 'VIT';
+          else if (/meditat|breath|journal|gratitude|mind/i.test(body)) stat = 'PER';
+          const msg = executeWhitelistedAiAction('ADD_QUEST', { title: body, target, unit, stat });
+          if (msg) return { mood: 'Quest Added', text: msg, quest: null };
+        }
+
+        return null;
+      }
+
+      function processAiActionTags(replyText) {
+        if (!replyText || !replyText.includes('[ACTION:')) return replyText;
+        const notes = [];
+        const cleaned = replyText.replace(/\[ACTION:([A-Z_]+)(?:\|([^\]]*))?\]/g, (_, act, rawParams) => {
+          const params = {};
+          if (rawParams) {
+            rawParams.split('|').forEach(pair => {
+              const eq = pair.indexOf('=');
+              if (eq > 0) params[pair.slice(0, eq).trim()] = pair.slice(eq + 1).trim();
+            });
+          }
+          const res = executeWhitelistedAiAction(act, params);
+          if (res) notes.push(res);
+          return '';
+        }).trim();
+        if (!notes.length) return cleaned;
+        return cleaned ? `${cleaned}\n\n✓ ${notes.join(' ')}` : `✓ ${notes.join(' ')}`;
       }
 
 
@@ -6024,6 +6989,7 @@
         const scaled = getScaledExerciseReward(ex, tgt);
         return {
           id: 'q_ai_' + id + '_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+          exerciseId: ex.id,
           title: ex.name,
           current: 0,
           target: tgt,
@@ -6621,14 +7587,7 @@
         const planActionReply = tryApplyAiPlanCommand(raw);
         if (planActionReply) return planActionReply;
 
-        // Strict purpose boundary
-        if (isOutOfScopePrompt(p)) {
-          return {
-            mood: 'Focus Limit',
-            text: `I'm strictly your Ascend OS routine & mindset coach, so I can't help with unrelated topics. If you're ready, tell me how you're feeling today or what habit, workout, or focus goal you want to tackle next.`,
-            quest: null
-          };
-        }
+        // Unrestricted topic mode enabled (no out-of-scope refusals)
 
         // Emotion-aware responses
         if (emotion === 'sad') {
@@ -6768,8 +7727,8 @@
         }
 
         return {
-          mood: 'Listening',
-          text: `I hear you. Tell me a bit more about how you're feeling or what you're trying to get done today, and I'll match my advice to where you're at.`,
+          mood: 'Ready',
+          text: `Got it! For open-ended questions on any topic, switch to **Cloud** or download an offline model under **Models** so I can give full AI answers. You can also command me anytime—like **"add quest read 20 pages"**, **"log 2 glasses of water"**, **"start 25 min focus"**, or **"open track"**.`,
           quest: null
         };
       }
@@ -6823,6 +7782,7 @@
         if (!el) return;
 
         const mode = state.aiMode === 'cloud' ? 'cloud' : 'offline';
+        const replyLang = detectPromptReplyLanguage(text, !!(opts && opts.fromVoice));
         const msgs = (state.aiMessages || []).slice(-50);
 
         const msgsHtml = msgs.length
@@ -6861,7 +7821,7 @@
                 <i data-lucide="sparkles" class="w-5 h-5 text-cyan-200"></i>
               </div>
               <h2 class="text-2xl font-bold text-white tracking-tight">How are you feeling today?</h2>
-              <p class="text-xs sm:text-sm text-slate-400 mt-2 max-w-sm">Talk to me naturally—tell me about your day, your energy, or ask to plan a quest.</p>
+              <p class="text-xs sm:text-sm text-slate-400 mt-2 max-w-sm">Ask me anything without limits, tap the Mic to speak, or command me to add quests, log water, start focus, or open any tab.</p>
               <div class="flex flex-wrap justify-center gap-2 mt-6">
                 <button data-action="coach-quick" data-prompt="I am tired today" type="button" class="px-3.5 py-2 rounded-full bg-slate-900/90 border border-slate-700 hover:border-cyan-400/60 text-xs text-slate-200">Feeling tired</button>
                 <button data-action="coach-quick" data-prompt="I feel stressed right now" type="button" class="px-3.5 py-2 rounded-full bg-slate-900/90 border border-slate-700 hover:border-cyan-400/60 text-xs text-slate-200">Feeling stressed</button>
@@ -6880,7 +7840,7 @@
                 <button data-action="set-ai-mode" data-mode="offline" type="button" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${mode === 'offline' ? 'bg-emerald-500/25 text-emerald-200' : 'text-slate-400 hover:text-white'}">Offline</button>
                 <button data-action="set-ai-mode" data-mode="cloud" type="button" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${mode === 'cloud' ? 'bg-cyan-500/25 text-cyan-200' : 'text-slate-400 hover:text-white'}">Cloud</button>
               </div>
-              <button data-action="open-local-ai-models" type="button" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 border border-cyan-500/35 text-cyan-200 hover:border-cyan-400 transition ml-1">Models</button>
+              <button data-action="open-local-ai-models" type="button" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 border border-cyan-500/35 text-cyan-200 hover:border-cyan-400 transition ml-1">${(state.activeLocalModelId && localAiRuntime[state.activeLocalModelId] && localAiRuntime[state.activeLocalModelId].complete) ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}Models</button>
             </div>
             ${msgs.length ? `<button data-action="coach-clear-chat" type="button" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg">New chat</button>` : ''}
           </div>
@@ -6902,22 +7862,35 @@
 
           <!-- Clean Bottom Pill Message Bar (Gemini-style) + TinyASR Offline Voice Strip -->
           <div class="shrink-0 pt-2 pb-1 space-y-1.5 bg-gradient-to-t from-[#050814] via-[#050814]/95 to-transparent">
-            <div class="flex items-center justify-between gap-2 px-1">
+            <div id="coach-voice-banner" class="hidden flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-400/45 text-[11px] text-rose-200">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+                <span id="coach-voice-banner-text" class="font-bold">Listening... speak your command or question</span>
+              </div>
+              <button data-action="coach-voice-mic" type="button" class="px-2 py-0.5 rounded-full bg-rose-500/30 hover:bg-rose-500/50 text-[10px] font-extrabold text-white">Stop</button>
+            </div>
+            <div class="flex items-center justify-between gap-1.5 px-1 flex-wrap">
               <div class="flex items-center gap-1 p-0.5 rounded-full bg-slate-900/90 border border-slate-800">
                 <button type="button" data-voice-lang="en" class="tasr-lang-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold transition ${(state.voiceLang || 'en') === 'en' ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40' : 'text-slate-400 hover:text-white border border-transparent'}">EN</button>
                 <button type="button" data-voice-lang="hi" class="tasr-lang-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold transition ${state.voiceLang === 'hi' ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40' : 'text-slate-400 hover:text-white border border-transparent'}">हिंदी</button>
                 <button type="button" data-voice-lang="gu" class="tasr-lang-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold transition ${state.voiceLang === 'gu' ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40' : 'text-slate-400 hover:text-white border border-transparent'}">ગુજ</button>
               </div>
-              <button id="btn-open-tasr-packs" type="button" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/90 border border-cyan-500/25 hover:border-cyan-400/60 text-[10px] font-bold text-slate-300 hover:text-cyan-200 transition">
-                <span id="tasr-ready-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
-                <span>TinyASR Packs</span>
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button data-action="toggle-voice-autosend" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border transition ${state.voiceAutoSend !== false ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-200' : 'bg-slate-900/90 border-slate-700 text-slate-400'}" title="Auto-send after speaking">
+                  <i data-lucide="mic" class="w-3 h-3"></i>
+                  <span>Auto-Send ${state.voiceAutoSend !== false ? 'ON' : 'OFF'}</span>
+                </button>
+                <button id="btn-open-tasr-packs" type="button" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/90 border border-cyan-500/25 hover:border-cyan-400/60 text-[10px] font-bold text-slate-300 hover:text-cyan-200 transition">
+                  <span id="tasr-ready-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                  <span>Voice Packs</span>
+                </button>
+              </div>
             </div>
-            <form id="form-coach-chat" class="flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/95 border border-slate-700/80 focus-within:border-cyan-400/70 shadow-lg transition">
-              <button id="btn-coach-mic" data-action="coach-voice-mic" type="button" class="w-9 h-9 rounded-full bg-slate-800/90 border border-slate-700/80 hover:border-cyan-400/60 text-slate-200 flex items-center justify-center shrink-0 transition" title="Voice Input" aria-label="Voice Input">
+            <form id="form-coach-chat" class="flex items-center gap-2 px-3 py-2 rounded-full bg-slate-900/95 border border-slate-700/80 focus-within:border-cyan-400/70 shadow-lg transition">
+              <button id="btn-coach-mic" data-action="coach-voice-mic" type="button" class="w-10 h-10 rounded-full bg-cyan-500/15 border border-cyan-400/45 hover:bg-cyan-500/25 text-cyan-200 flex items-center justify-center shrink-0 transition" title="Tap to Speak" aria-label="Tap to Speak">
                 <i data-lucide="mic" class="w-4 h-4"></i>
               </button>
-              <input id="coach-chat-input" type="text" placeholder="Message Ascend AI..."  class="flex-1 bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none min-w-0 py-1" />
+              <input id="coach-chat-input" type="text" placeholder="Ask anything or speak a command..." class="flex-1 bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none min-w-0 py-1" />
               <button type="submit" class="w-9 h-9 rounded-full bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 flex items-center justify-center shrink-0 transition" title="Send" aria-label="Send">
                 <i data-lucide="arrow-up" class="w-4 h-4"></i>
               </button>
@@ -6943,7 +7916,26 @@
         }
       }
 
-      async function sendCoachPrompt(text) {
+      function detectPromptReplyLanguage(userText, fromVoice = false) {
+        const s = String(userText || '');
+        if (/[\u0A80-\u0AFF]/.test(s)) return 'Gujarati';
+        if (/[\u0900-\u097F]/.test(s)) return 'Hindi';
+        if (/[\u0B80-\u0BFF]/.test(s)) return 'Tamil';
+        if (/[\u0C00-\u0C7F]/.test(s)) return 'Telugu';
+        if (/[\u0980-\u09FF]/.test(s)) return 'Bengali';
+        if (/[\u0A00-\u0A7F]/.test(s)) return 'Punjabi';
+        if (/[\u0C80-\u0CFF]/.test(s)) return 'Kannada';
+        if (/[\u0D00-\u0D7F]/.test(s)) return 'Malayalam';
+        if (/[\u0B00-\u0B7F]/.test(s)) return 'Odia';
+        if (fromVoice) {
+          if (state.voiceLang === 'gu') return 'Gujarati';
+          if (state.voiceLang === 'hi') return 'Hindi';
+          return 'English';
+        }
+        return (typeof LANG_LABELS !== 'undefined' && LANG_LABELS[state.language || 'en']) || 'English';
+      }
+
+      async function sendCoachPrompt(text, opts = {}) {
         if (!Array.isArray(state.aiMessages)) state.aiMessages = [];
         state.aiMessages.push({ role: 'user', text });
         const mode = state.aiMode === 'cloud' ? 'cloud' : 'offline';
@@ -6957,7 +7949,23 @@
 
         let replyObj = null;
         let usedCloud = false;
-        if (mode === 'cloud' && AI_CONFIG.cloudAiEndpoint) {
+
+        // 0. App-integrity guard: never allow actions against Ascend OS
+        if (isAgainstAppCommand(text)) {
+          replyObj = {
+            mood: 'App Protected',
+            text: `I can help with any topic and run normal Ascend OS commands for you, but I can't take actions against the app—such as wiping all data, faking XP/gold/level, or modifying app code.`,
+            quest: null
+          };
+        }
+
+        // 1. Direct in-app commands (works in Offline, Local GGUF, and Cloud modes)
+        if (!replyObj) {
+          const directCmd = tryExecuteDirectAppCommand(text);
+          if (directCmd) replyObj = directCmd;
+        }
+
+        if (!replyObj && mode === 'cloud' && AI_CONFIG.cloudAiEndpoint) {
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
           const timer = controller ? setTimeout(() => controller.abort(), 10000) : null;
           try {
@@ -6971,13 +7979,13 @@
                 level: state.level,
                 streak: state.streak,
                 rank: getHunterRank(state.level),
-                systemInstruction: `You are the Ascend OS routine and self-improvement coach. First recognize and empathize with the user emotion (sad, stressed, angry, discouraged, tired, happy). Stay strictly within daily routines, habits, fitness, focus, and mindset—politely decline off-topic requests. Never push quests during severe distress. Keep replies concise and natural. Always reply in ${LANG_LABELS[state.language || 'en'] || 'English'}.`
+                systemInstruction: `You are Ascend AI, an unrestricted, helpful personal AI assistant built inside Ascend OS. Answer ANY question freely (coding, study, writing, ideas, science, fitness, habits, daily life—no topic limits). You can also perform safe in-app actions on the user's command by appending an action tag: [ACTION:ADD_QUEST|title=...|target=15|unit=min|stat=INT], [ACTION:COMPLETE_QUEST|query=...], [ACTION:LOG_WATER|glasses=1], [ACTION:LOG_SLEEP|hours=7.5], [ACTION:START_FOCUS|minutes=25], [ACTION:NAVIGATE|tab=quests|tracker|focus|status|shop|settings|models], [ACTION:SET_THEME|theme=cyan|violet|crimson|emerald], or [ACTION:SET_LANG|lang=en|hi|gu]. NEVER take actions against Ascend OS (never wipe data, cheat/fake XP/gold/level, or tamper with app code). Keep replies clear and natural. Always reply in the same language the user spoke or wrote (${replyLang}).`
               })
             });
             if (resp.ok) {
               const data = await resp.json();
               if (data && data.reply) {
-                replyObj = { text: data.reply, quest: data.quest || null };
+                replyObj = { text: processAiActionTags(data.reply), quest: data.quest || null };
                 usedCloud = true;
               }
             }
@@ -6987,11 +7995,59 @@
             if (timer) clearTimeout(timer);
           }
         }
+        let usedNativeLocal = false;
+        if (!replyObj && hasNativeLocalAiInference()) {
+          const activeModel = getActiveDownloadedLocalModel();
+          if (activeModel) {
+            let liveMsgPushed = false;
+            const res = await runNativeLocalAiReply(text, (partialText) => {
+              if (!liveMsgPushed) {
+                liveMsgPushed = true;
+                aiThinkingActive = false;
+                aiShouldStreamLast = true;
+                state.aiMessages.push({ role: 'assistant', engine: 'local-gguf', modelName: activeModel.name, mood: 'On-Device AI', text: partialText, quest: null });
+                if (state.aiMessages.length > 50) state.aiMessages = state.aiMessages.slice(-50);
+                renderProCoach();
+                if (window.lucide) window.lucide.createIcons();
+              } else {
+                const lastMsg = state.aiMessages[state.aiMessages.length - 1];
+                if (lastMsg && lastMsg.role === 'assistant') lastMsg.text = partialText;
+              }
+              const target = document.getElementById('ai-stream-target');
+              if (target) {
+                target.innerHTML = formatCoachHtml(partialText) + '<span class="ai-typing-cursor"></span>';
+                const sc = elScrollTarget();
+                if (sc) sc.scrollTop = sc.scrollHeight;
+              }
+            }, replyLang);
+            if (res && res.ok && res.text) {
+              const finalLocalText = processAiActionTags(res.text);
+              usedNativeLocal = true;
+              aiThinkingActive = false;
+              aiShouldStreamLast = false;
+              if (liveMsgPushed) {
+                const lastMsg = state.aiMessages[state.aiMessages.length - 1];
+                if (lastMsg && lastMsg.role === 'assistant') lastMsg.text = finalLocalText;
+              } else {
+                state.aiMessages.push({ role: 'assistant', engine: 'local-gguf', modelName: activeModel.name, mood: 'On-Device AI', text: finalLocalText, quest: null });
+                if (state.aiMessages.length > 50) state.aiMessages = state.aiMessages.slice(-50);
+              }
+              saveState();
+              renderProCoach();
+              if (window.lucide) window.lucide.createIcons();
+              playTone('click');
+              return;
+            } else if (liveMsgPushed) {
+              state.aiMessages.pop();
+              aiShouldStreamLast = false;
+            }
+          }
+        }
         if (!replyObj) {
           replyObj = generateOfflineCoachReply(text);
         }
         // Only add the brief thinking delay for instant offline replies — Cloud replies stream immediately!
-        if (!usedCloud) {
+        if (!usedCloud && !usedNativeLocal) {
           const delayMs = Math.min(550, Math.max(300, Math.round((replyObj.text || '').length * 3)));
           await new Promise(res => setTimeout(res, delayMs));
         }
@@ -7014,6 +8070,13 @@
         const act = btn.dataset.action;
         if (act === 'coach-voice-mic') {
           startCoachVoiceInput();
+        } else if (act === 'toggle-voice-autosend') {
+          state.voiceAutoSend = state.voiceAutoSend === false ? true : false;
+          saveState();
+          renderProCoach();
+          if (window.lucide) window.lucide.createIcons();
+          playTone('click');
+          showToast('[ VOICE MIC ]', `Mic Auto-Send turned ${state.voiceAutoSend ? 'ON' : 'OFF'}.`, 'cyan');
         } else if (act === 'open-local-ai-models') {
           renderLocalAiModelsModal();
           openModal('modal-local-ai-models');
@@ -7890,9 +8953,36 @@
           name: 'Gemma 3 1B',
           sizeLabel: '~806 MB',
           approxBytes: 845152256,
-          ramNote: '6–8 GB RAM • Best Multilingual',
-          desc: 'Strong all-round Android pick with solid support across Indian languages.',
+          ramNote: '6–8 GB RAM • Compact Multilingual',
+          desc: 'Strong all-round compact Android pick with solid support across Indian languages.',
           url: 'https://huggingface.co/unsloth/gemma-3-1b-it-GGUF/resolve/main/gemma-3-1b-it-Q4_K_M.gguf'
+        },
+        {
+          id: 'lfm3-1.7b',
+          name: 'LFM3-1.7B',
+          sizeLabel: '~1.1 GB',
+          approxBytes: 1181116006,
+          ramNote: '4–6 GB RAM • Fast CPU',
+          desc: 'Liquid AI hybrid architecture built for very fast offline replies on Android CPUs.',
+          url: 'https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/main/LFM3-1.7B-Q4_K_M.gguf'
+        },
+        {
+          id: 'qwen3.5-4b',
+          name: 'Qwen3.5-4B',
+          sizeLabel: '~2.74 GB',
+          approxBytes: 2942052598,
+          ramNote: '8 GB+ RAM • Best Multilingual',
+          desc: 'Top offline coaching quality for English, Hindi & Gujarati with strong reasoning.',
+          url: 'https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf'
+        },
+        {
+          id: 'gemma-4-e2b',
+          name: 'Gemma 4 E2B IT',
+          sizeLabel: '~3.11 GB',
+          approxBytes: 3339337072,
+          ramNote: '6–8 GB+ RAM • Google Mobile AI',
+          desc: 'Google Gemma 4 mobile model with rich reasoning and strong Indian language support.',
+          url: 'https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_K_M.gguf'
         }
       ];
 
@@ -7901,6 +8991,88 @@
 
       function hasNativeLocalAi() {
         return !!(window.AscendLocalAI && typeof window.AscendLocalAI.startDownload === 'function');
+      }
+
+      function hasNativeLocalAiInference() {
+        try {
+          return !!(hasNativeLocalAi() && typeof window.AscendLocalAI.generateReply === 'function' && typeof window.AscendLocalAI.isInferenceReady === 'function' && window.AscendLocalAI.isInferenceReady());
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function getActiveDownloadedLocalModel() {
+        loadLocalAiStateFromNative();
+        if (state.activeLocalModelId) {
+          const r = localAiRuntime[state.activeLocalModelId];
+          if (r && r.complete) {
+            return LOCAL_AI_MODELS.find(m => m.id === state.activeLocalModelId) || null;
+          }
+        }
+        const firstReady = LOCAL_AI_MODELS.find(m => localAiRuntime[m.id] && localAiRuntime[m.id].complete);
+        if (firstReady) {
+          state.activeLocalModelId = firstReady.id;
+          saveState();
+          return firstReady;
+        }
+        return null;
+      }
+
+      let activeLocalAiReq = null;
+
+      function cleanLocalAiOutput(raw) {
+        if (!raw) return '';
+        let s = String(raw).replace(/<think>[\s\S]*?<\/think>/gi, '');
+        const openThink = s.indexOf('<think>');
+        if (openThink !== -1) s = s.slice(0, openThink);
+        return s.replace(/^\s*>+\s*/gm, '').trim();
+      }
+
+      window.__onAscendLocalAiEvent = function(reqId, type, chunk, err) {
+        if (!activeLocalAiReq || activeLocalAiReq.id !== reqId) return;
+        const req = activeLocalAiReq;
+        if (type === 'chunk') {
+          req.raw += (chunk || '');
+          const cleaned = cleanLocalAiOutput(req.raw);
+          if (cleaned && typeof req.onChunk === 'function') req.onChunk(cleaned);
+        } else if (type === 'done') {
+          activeLocalAiReq = null;
+          if (req.timer) clearTimeout(req.timer);
+          req.resolve({ ok: true, text: cleanLocalAiOutput(req.raw) });
+        } else if (type === 'error') {
+          activeLocalAiReq = null;
+          if (req.timer) clearTimeout(req.timer);
+          req.resolve({ ok: false, text: cleanLocalAiOutput(req.raw), error: err || 'Offline inference error' });
+        }
+      };
+
+      function runNativeLocalAiReply(userPrompt, onChunk, forcedLang = '') {
+        return new Promise((resolve) => {
+          const activeModel = getActiveDownloadedLocalModel();
+          if (!activeModel || !hasNativeLocalAiInference()) {
+            resolve({ ok: false, text: '', error: 'No active local model' });
+            return;
+          }
+          const reqId = 'lai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          const langName = forcedLang || detectPromptReplyLanguage(userPrompt, false);
+          const sysPrompt = `You are Ascend AI, an unrestricted helpful personal AI inside Ascend OS (User Level ${state.level || 1}, Streak ${state.streak || 0}d). Answer any question freely on any topic. When the user asks to perform a safe app action, you may append [ACTION:ADD_QUEST|title=...|target=15|unit=min|stat=INT], [ACTION:LOG_WATER|glasses=1], [ACTION:START_FOCUS|minutes=25], or [ACTION:NAVIGATE|tab=quests|tracker|focus|status|shop]. Never act against the app (no wiping data, faking XP/gold/level, or tampering). Always reply in ${langName} (matching the user's language) and be concise.`;
+          const timer = setTimeout(() => {
+            if (activeLocalAiReq && activeLocalAiReq.id === reqId) {
+              const partial = cleanLocalAiOutput(activeLocalAiReq.raw);
+              activeLocalAiReq = null;
+              try { window.AscendLocalAI.cancelGeneration(); } catch (e) {}
+              resolve({ ok: !!partial, text: partial, error: partial ? '' : 'Timeout' });
+            }
+          }, 90000);
+          activeLocalAiReq = { id: reqId, raw: '', onChunk, resolve, timer };
+          try {
+            window.AscendLocalAI.generateReply(reqId, activeModel.id, sysPrompt, userPrompt);
+          } catch (e) {
+            clearTimeout(timer);
+            activeLocalAiReq = null;
+            resolve({ ok: false, text: '', error: String(e && e.message || e) });
+          }
+        });
       }
 
       function fmtMb(bytes) {
@@ -7992,7 +9164,7 @@
           showToast('[ DOWNLOADING ]', `${m.name} downloading to phone storage (resumable).`, 'cyan');
         } else {
           // Browser/Canvas fallback notice
-          cur.error = 'Install the Ascend OS Android APK to save & resume 500–800 MB model files in phone storage.';
+          cur.error = 'Install the Ascend OS Android APK to download & run offline GGUF models (484 MB–3.1 GB) in phone storage.';
           renderLocalAiModelsModal();
           showToast('[ ANDROID APK REQUIRED ]', 'Resumable storage download runs natively inside the Android APK.', 'gold');
         }
@@ -9736,12 +10908,16 @@
         try { msg = typeof rawPayload === 'string' ? JSON.parse(rawPayload) : rawPayload; } catch (e) { return; }
         if (!msg || !msg.type) return;
 
+        const banner = document.getElementById('coach-voice-banner');
+        const bannerTxt = document.getElementById('coach-voice-banner-text');
         if (msg.type === 'started') {
           tinyAsrListening = true;
           tinyAsrCommittedWords = [];
           tinyAsrPartialWords = [];
-          micBtn?.classList.add('animate-pulse', 'text-rose-300', 'border-rose-400/70');
+          micBtn?.classList.add('animate-pulse', 'bg-rose-500/30', 'text-rose-200', 'border-rose-400/80');
           const lbl = msg.lang === 'hi' ? 'Hindi' : msg.lang === 'gu' ? 'Gujarati' : 'English';
+          if (banner) banner.classList.remove('hidden');
+          if (bannerTxt) bannerTxt.textContent = `Listening (${lbl})... tap Stop when done`;
           showToast('[ TINYASR OFFLINE ]', `Listening in ${lbl} (tap mic to stop)...`, 'cyan');
         } else if (msg.type === 'events' && Array.isArray(msg.data)) {
           for (const ev of msg.data) {
@@ -9761,19 +10937,29 @@
           }
         } else if (msg.type === 'done') {
           tinyAsrListening = false;
-          micBtn?.classList.remove('animate-pulse', 'text-rose-300', 'border-rose-400/70');
-          if (inputEl) inputEl.focus();
+          micBtn?.classList.remove('animate-pulse', 'bg-rose-500/30', 'text-rose-200', 'border-rose-400/80');
+          if (banner) banner.classList.add('hidden');
+          const spoken = (inputEl && inputEl.value.trim()) || '';
+          if (spoken && state.voiceAutoSend !== false) {
+            inputEl.value = '';
+            sendCoachPrompt(spoken, { fromVoice: true });
+          } else if (inputEl) {
+            inputEl.focus();
+          }
         } else if (msg.type === 'missing_model') {
           tinyAsrListening = false;
-          micBtn?.classList.remove('animate-pulse', 'text-rose-300', 'border-rose-400/70');
+          micBtn?.classList.remove('animate-pulse', 'bg-rose-500/30', 'text-rose-200', 'border-rose-400/80');
+          document.getElementById('coach-voice-banner')?.classList.add('hidden');
           openTinyAsrPacksModal();
         } else if (msg.type === 'perm_needed') {
           tinyAsrListening = false;
-          micBtn?.classList.remove('animate-pulse', 'text-rose-300', 'border-rose-400/70');
+          micBtn?.classList.remove('animate-pulse', 'bg-rose-500/30', 'text-rose-200', 'border-rose-400/80');
+          document.getElementById('coach-voice-banner')?.classList.add('hidden');
           showToast('[ MIC PERMISSION ]', 'Allow microphone access and tap mic again.', 'gold');
         } else if (msg.type === 'error') {
           tinyAsrListening = false;
-          micBtn?.classList.remove('animate-pulse', 'text-rose-300', 'border-rose-400/70');
+          micBtn?.classList.remove('animate-pulse', 'bg-rose-500/30', 'text-rose-200', 'border-rose-400/80');
+          document.getElementById('coach-voice-banner')?.classList.add('hidden');
           showToast('[ TINYASR ERROR ]', msg.message || 'Offline voice error.', 'gold');
         }
       };
@@ -9789,7 +10975,8 @@
           if (tinyAsrListening || st.recording) {
             window.AscendVoice.stopListening();
             tinyAsrListening = false;
-            micBtn?.classList.remove('animate-pulse', 'text-rose-300', 'border-rose-400/70');
+            micBtn?.classList.remove('animate-pulse', 'bg-rose-500/30', 'text-rose-200', 'border-rose-400/80');
+          document.getElementById('coach-voice-banner')?.classList.add('hidden');
             return;
           }
           if (st.downloaded && st.downloaded[voiceLang]) {
@@ -9811,7 +10998,8 @@
         if (activeRecognition) {
           activeRecognition.stop();
           activeRecognition = null;
-          micBtn?.classList.remove('animate-pulse', 'text-rose-300', 'border-rose-400/70');
+          micBtn?.classList.remove('animate-pulse', 'bg-rose-500/30', 'text-rose-200', 'border-rose-400/80');
+          document.getElementById('coach-voice-banner')?.classList.add('hidden');
           return;
         }
         const micOk = await ensureMicPermissionPrompt();
@@ -9821,13 +11009,22 @@
         rec.lang = SPEECH_LANG_MAP[voiceLang] || 'en-IN';
         rec.interimResults = false;
         rec.maxAlternatives = 1;
-        micBtn?.classList.add('animate-pulse', 'text-rose-300', 'border-rose-400/70');
-        showToast('[ LISTENING... ]', 'Speak your workout or AI command now.', 'cyan');
+        micBtn?.classList.add('animate-pulse', 'bg-rose-500/30', 'text-rose-200', 'border-rose-400/80');
+        const wsBanner = document.getElementById('coach-voice-banner');
+        const wsBannerTxt = document.getElementById('coach-voice-banner-text');
+        if (wsBanner) wsBanner.classList.remove('hidden');
+        if (wsBannerTxt) wsBannerTxt.textContent = 'Listening... speak your command or question';
+        showToast('[ LISTENING... ]', 'Speak your question or app command now.', 'cyan');
         rec.onresult = (event) => {
-          const transcript = event.results[0][0].transcript || '';
+          const transcript = (event.results[0][0].transcript || '').trim();
           if (inputEl && transcript) {
-            inputEl.value = transcript;
-            inputEl.focus();
+            if (state.voiceAutoSend !== false) {
+              inputEl.value = '';
+              sendCoachPrompt(transcript, { fromVoice: true });
+            } else {
+              inputEl.value = transcript;
+              inputEl.focus();
+            }
           }
         };
         rec.onerror = () => {
@@ -9835,13 +11032,15 @@
         };
         rec.onend = () => {
           activeRecognition = null;
-          micBtn?.classList.remove('animate-pulse', 'text-rose-300', 'border-rose-400/70');
+          micBtn?.classList.remove('animate-pulse', 'bg-rose-500/30', 'text-rose-200', 'border-rose-400/80');
+          document.getElementById('coach-voice-banner')?.classList.add('hidden');
         };
         try {
           rec.start();
         } catch (err) {
           activeRecognition = null;
-          micBtn?.classList.remove('animate-pulse', 'text-rose-300', 'border-rose-400/70');
+          micBtn?.classList.remove('animate-pulse', 'bg-rose-500/30', 'text-rose-200', 'border-rose-400/80');
+          document.getElementById('coach-voice-banner')?.classList.add('hidden');
           showToast('[ VOICE ERROR ]', 'Could not start microphone. Please try again.', 'gold');
         }
       }
