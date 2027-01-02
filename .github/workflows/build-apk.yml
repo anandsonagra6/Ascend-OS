@@ -68,6 +68,9 @@ jobs:
               }
             }
             xml = xml.replace("<application", inject + "\n    <application");
+            if (!xml.includes("android:extractNativeLibs")) {
+              xml = xml.replace("<application", "<application android:extractNativeLibs=\"true\"");
+            }
             fs.writeFileSync(p, xml, "utf8");
             console.log("All Android permissions injected cleanly.");
           '
@@ -657,7 +660,7 @@ jobs:
                 java.io.File dir = getModelsDir();
                 android.content.SharedPreferences sp = getSharedPreferences("ascend_local_ai", MODE_PRIVATE);
                 org.json.JSONObject out = new org.json.JSONObject();
-                String[] ids = new String[]{"qwen3-0.6b", "qwen3.5-0.8b", "llama-3.2-1b", "gemma-3-1b"};
+                String[] ids = new String[]{"qwen3-0.6b", "qwen3.5-0.8b", "llama-3.2-1b", "gemma-3-1b", "lfm3-1.7b", "qwen3.5-4b", "gemma-4-e2b"};
                 for (String id : ids) {
                     java.io.File done = new java.io.File(dir, id + ".gguf");
                     java.io.File part = new java.io.File(dir, id + ".gguf.part");
@@ -811,6 +814,126 @@ jobs:
             } catch (Exception e) {
                 return false;
             }
+            }
+
+            private volatile Process activeInferenceProc = null;
+
+            private java.io.File getLlamaBinary() {
+                return new java.io.File(getApplicationInfo().nativeLibraryDir, "libascend_llama.so");
+            }
+
+            private void emitInferenceEvent(final String reqId, final String type, final String chunk, final String err) {
+                final String qReq = org.json.JSONObject.quote(reqId == null ? "" : reqId);
+                final String qType = org.json.JSONObject.quote(type == null ? "" : type);
+                final String qChunk = org.json.JSONObject.quote(chunk == null ? "" : chunk);
+                final String qErr = org.json.JSONObject.quote(err == null ? "" : err);
+                final String js = "try{if(window.__onAscendLocalAiEvent)window.__onAscendLocalAiEvent(" + qReq + "," + qType + "," + qChunk + "," + qErr + ");}catch(e){}";
+                runOnUiThread(() -> {
+                    try {
+                        if (bridge != null && bridge.getWebView() != null) {
+                            bridge.getWebView().evaluateJavascript(js, null);
+                        }
+                    } catch (Exception ignored) {}
+                });
+            }
+
+            @android.webkit.JavascriptInterface
+            public boolean isInferenceReady() {
+                try {
+                    java.io.File bin = getLlamaBinary();
+                    return bin.exists() && bin.canExecute();
+                } catch (Exception e) {
+                    return false;
+                }
+            }
+
+            @android.webkit.JavascriptInterface
+            public void cancelGeneration() {
+                try {
+                    Process p = activeInferenceProc;
+                    activeInferenceProc = null;
+                    if (p != null) p.destroyForcibly();
+                } catch (Exception ignored) {}
+            }
+
+            @android.webkit.JavascriptInterface
+            public void generateReply(final String reqId, final String modelId, final String systemPrompt, final String userPrompt) {
+                if (reqId == null || modelId == null || modelId.trim().isEmpty()) {
+                    emitInferenceEvent(reqId, "error", "", "Missing model ID");
+                    return;
+                }
+                cancelGeneration();
+                new Thread(() -> {
+                    Process proc = null;
+                    try {
+                        java.io.File bin = getLlamaBinary();
+                        if (!bin.exists() || !bin.canExecute()) {
+                            emitInferenceEvent(reqId, "error", "", "Native llama.cpp runner not available on this device");
+                            return;
+                        }
+                        java.io.File modelFile = new java.io.File(getModelsDir(), modelId.trim() + ".gguf");
+                        if (!modelFile.exists() || modelFile.length() < 1000000L) {
+                            emitInferenceEvent(reqId, "error", "", "Selected offline model file is not downloaded");
+                            return;
+                        }
+                        int cores = Runtime.getRuntime().availableProcessors();
+                        int threads = Math.max(2, Math.min(6, cores / 2));
+                        java.util.List<String> cmd = new java.util.ArrayList<>();
+                        cmd.add(bin.getAbsolutePath());
+                        cmd.add("-m"); cmd.add(modelFile.getAbsolutePath());
+                        if (systemPrompt != null && !systemPrompt.trim().isEmpty()) {
+                            cmd.add("-sys"); cmd.add(systemPrompt.trim());
+                        }
+                        cmd.add("-p"); cmd.add(userPrompt != null ? userPrompt.trim() : "");
+                        cmd.add("-n"); cmd.add("240");
+                        cmd.add("-t"); cmd.add(String.valueOf(threads));
+                        cmd.add("-c"); cmd.add("2048");
+                        cmd.add("--temp"); cmd.add("0.7");
+                        cmd.add("--top-p"); cmd.add("0.9");
+                        cmd.add("--no-display-prompt");
+                        cmd.add("--single-turn");
+                        cmd.add("--simple-io");
+
+                        ProcessBuilder pb = new ProcessBuilder(cmd);
+                        pb.redirectErrorStream(false);
+                        proc = pb.start();
+                        activeInferenceProc = proc;
+
+                        final Process errProc = proc;
+                        Thread errDrain = new Thread(() -> {
+                            try (java.io.InputStream es = errProc.getErrorStream()) {
+                                byte[] eb = new byte[1024];
+                                while (es.read(eb) != -1) {}
+                            } catch (Exception ignored) {}
+                        }, "ascend-llama-err");
+                        errDrain.setDaemon(true);
+                        errDrain.start();
+
+                        StringBuilder fullOut = new StringBuilder();
+                        try (java.io.InputStreamReader reader = new java.io.InputStreamReader(proc.getInputStream(), "UTF-8")) {
+                            char[] cbuf = new char[64];
+                            int n;
+                            while ((n = reader.read(cbuf)) != -1) {
+                                String piece = new String(cbuf, 0, n);
+                                fullOut.append(piece);
+                                emitInferenceEvent(reqId, "chunk", piece, "");
+                            }
+                        }
+                        int code = proc.waitFor();
+                        if (fullOut.toString().trim().isEmpty() && code != 0) {
+                            emitInferenceEvent(reqId, "error", "", "Offline model exited with code " + code);
+                        } else {
+                            emitInferenceEvent(reqId, "done", "", "");
+                        }
+                    } catch (Exception ex) {
+                        emitInferenceEvent(reqId, "error", "", ex.getMessage() != null ? ex.getMessage() : "Offline inference failed");
+                    } finally {
+                        if (activeInferenceProc == proc) activeInferenceProc = null;
+                        if (proc != null) {
+                            try { proc.destroy(); } catch (Exception ignored) {}
+                        }
+                    }
+                }, "ascend-llama-run").start();
             }
             }
             `;
@@ -1508,6 +1631,34 @@ jobs:
             console.log("Added AscendTinyASR.java & AscendVoice bridge to MainActivity.java.");
           EOF
 
+      - name: Build llama.cpp native Android offline AI runner (arm64-v8a)
+        run: |
+          set -e
+          NDK_DIR="${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}"
+          if [ -z "$NDK_DIR" ] || [ ! -d "$NDK_DIR" ]; then
+            NDK_DIR=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/ndk/* 2>/dev/null | sort -V | tail -n 1)
+          fi
+          echo "Building llama.cpp with Android NDK: $NDK_DIR"
+          rm -rf /tmp/llama-cpp-src /tmp/llama-cpp-build
+          git clone --depth 1 https://github.com/ggml-org/llama.cpp.git /tmp/llama-cpp-src
+          cmake -S /tmp/llama-cpp-src -B /tmp/llama-cpp-build \
+            -DCMAKE_TOOLCHAIN_FILE="$NDK_DIR/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-24 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DLLAMA_CURL=OFF \
+            -DGGML_OPENMP=OFF \
+            -DLLAMA_BUILD_TESTS=OFF \
+            -DLLAMA_BUILD_EXAMPLES=OFF \
+            -DLLAMA_BUILD_SERVER=OFF \
+            -DLLAMA_BUILD_TOOLS=ON
+          cmake --build /tmp/llama-cpp-build --target llama-cli -j"$(nproc)"
+          mkdir -p android/app/src/main/jniLibs/arm64-v8a
+          cp -f /tmp/llama-cpp-build/bin/llama-cli android/app/src/main/jniLibs/arm64-v8a/libascend_llama.so
+          chmod +x android/app/src/main/jniLibs/arm64-v8a/libascend_llama.so
+          ls -lh android/app/src/main/jniLibs/arm64-v8a/libascend_llama.so
+
       - name: Apply custom Ascend OS launcher icon & splash screen
         run: |
           if [ -f "icon.png" ]; then
@@ -1545,17 +1696,20 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Set Android APK version (v1.0.3)
+      - name: Set Android APK version (v1.0.4)
         run: |
           node << 'EOF'
             const fs = require("fs");
             const gradlePath = "android/app/build.gradle";
             if (!fs.existsSync(gradlePath)) { console.log("build.gradle not found"); process.exit(1); }
             let gradle = fs.readFileSync(gradlePath, "utf8");
-            gradle = gradle.replace(/versionCode\s+\d+/, "versionCode 4");
-            gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "1.0.3"');
+            gradle = gradle.replace(/versionCode\s+\d+/, "versionCode 5");
+            gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "1.0.4"');
+            if (!gradle.includes("useLegacyPackaging")) {
+              gradle = gradle.replace(/android\s*\{/, "android {\n    packagingOptions { jniLibs { useLegacyPackaging = true } }");
+            }
             fs.writeFileSync(gradlePath, gradle, "utf8");
-            console.log("Updated Android APK version to v1.0.3 (versionCode 4).");
+            console.log("Updated Android APK version to v1.0.4 (versionCode 5).");
           EOF
 
       - name: Build Android APK
