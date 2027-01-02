@@ -2876,6 +2876,34 @@
     </div>
   </div>
 
+  <!-- ==================== TINYASR OFFLINE VOICE PACKS MODAL ==================== -->
+  <div id="modal-tinyasr-packs" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#0d1426] border border-cyan-500/35 p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">On-Device Speech Engine</div>
+          <h3 class="text-lg font-black text-white mt-0.5">TinyASR Offline Voice</h3>
+        </div>
+        <button id="btn-tasr-close" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="tasr-env-note" class="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2 text-[11px] text-slate-300">
+        Download a language pack once (~32–38 MB) to dictate to AI Coach 100% offline on Android CPU.
+      </div>
+      <div id="tasr-packs-list" class="space-y-2.5"></div>
+      <div id="tasr-dl-progress-wrap" class="hidden space-y-1.5">
+        <div class="flex items-center justify-between text-[11px] font-bold text-cyan-200">
+          <span id="tasr-dl-label">Downloading language pack...</span>
+          <span id="tasr-dl-pct" class="font-mono">0%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
+          <div id="tasr-dl-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-200" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== LOCATION PERMISSION / GPS CHECK MODAL ==================== -->
   <div id="modal-run-loc-perm" class="hidden fixed inset-0 z-[89] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-3xl bg-[#0d1426] border border-cyan-500/35 p-5 space-y-4">
@@ -6872,8 +6900,19 @@
           </div>` : ''}
           </div>
 
-          <!-- Clean Bottom Pill Message Bar (Gemini-style) -->
-          <div class="shrink-0 pt-2.5 pb-1 bg-gradient-to-t from-[#050814] via-[#050814]/95 to-transparent">
+          <!-- Clean Bottom Pill Message Bar (Gemini-style) + TinyASR Offline Voice Strip -->
+          <div class="shrink-0 pt-2 pb-1 space-y-1.5 bg-gradient-to-t from-[#050814] via-[#050814]/95 to-transparent">
+            <div class="flex items-center justify-between gap-2 px-1">
+              <div class="flex items-center gap-1 p-0.5 rounded-full bg-slate-900/90 border border-slate-800">
+                <button type="button" data-voice-lang="en" class="tasr-lang-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold transition ${(state.voiceLang || 'en') === 'en' ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40' : 'text-slate-400 hover:text-white border border-transparent'}">EN</button>
+                <button type="button" data-voice-lang="hi" class="tasr-lang-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold transition ${state.voiceLang === 'hi' ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40' : 'text-slate-400 hover:text-white border border-transparent'}">हिंदी</button>
+                <button type="button" data-voice-lang="gu" class="tasr-lang-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold transition ${state.voiceLang === 'gu' ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40' : 'text-slate-400 hover:text-white border border-transparent'}">ગુજ</button>
+              </div>
+              <button id="btn-open-tasr-packs" type="button" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/90 border border-cyan-500/25 hover:border-cyan-400/60 text-[10px] font-bold text-slate-300 hover:text-cyan-200 transition">
+                <span id="tasr-ready-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                <span>TinyASR Packs</span>
+              </button>
+            </div>
             <form id="form-coach-chat" class="flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/95 border border-slate-700/80 focus-within:border-cyan-400/70 shadow-lg transition">
               <button id="btn-coach-mic" data-action="coach-voice-mic" type="button" class="w-9 h-9 rounded-full bg-slate-800/90 border border-slate-700/80 hover:border-cyan-400/60 text-slate-200 flex items-center justify-center shrink-0 transition" title="Voice Input" aria-label="Voice Input">
                 <i data-lucide="mic" class="w-4 h-4"></i>
@@ -6885,6 +6924,7 @@
             </form>
           </div>`;
 
+        setTimeout(updateTinyAsrStripDot, 20);
         const box = document.getElementById('coach-messages-box');
         if (box) {
           requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
@@ -9506,17 +9546,264 @@
       document.getElementById('btn-gs-close')?.addEventListener('click', closeGuided);
       document.getElementById('btn-gs-finish')?.addEventListener('click', closeGuided);
 
-      // ================= VOICE INPUT IN AI COACH =================
+      // ================= VOICE INPUT IN AI COACH (Native TinyASR Offline + Web Speech Fallback) =================
       const SPEECH_LANG_MAP = {
         en: 'en-IN', hi: 'hi-IN', gu: 'gu-IN', mr: 'mr-IN', ta: 'ta-IN',
         te: 'te-IN', bn: 'bn-IN', pa: 'pa-IN', kn: 'kn-IN', ml: 'ml-IN', or: 'or-IN'
       };
+      const TINYASR_PACKS = [
+        { code: 'en', name: 'English', native: 'English', size: '~35 MB' },
+        { code: 'hi', name: 'Hindi', native: 'हिंदी', size: '~32 MB' },
+        { code: 'gu', name: 'Gujarati', native: 'ગુજરાતી', size: '~38 MB' }
+      ];
       let activeRecognition = null;
+      let tinyAsrListening = false;
+      let tinyAsrCommittedWords = [];
+      let tinyAsrPartialWords = [];
+      let tinyAsrPollIv = null;
 
-      async function startCoachVoiceInput() {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      function getTinyAsrStatusSafe() {
+        try {
+          if (window.AscendVoice && typeof window.AscendVoice.getStatus === 'function') {
+            return JSON.parse(window.AscendVoice.getStatus() || '{}');
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function joinTinyAsrWords(words) {
+        if (!Array.isArray(words) || !words.length) return '';
+        let out = '';
+        for (const w of words) {
+          const t = (w && w.text) ? String(w.text) : '';
+          if (!t) continue;
+          if (!out || w.join) out += t;
+          else out += ' ' + t;
+        }
+        return out.trim();
+      }
+
+      function updateTinyAsrStripDot() {
+        const dot = document.getElementById('tasr-ready-dot');
+        if (!dot) return;
+        const lang = state.voiceLang || 'en';
+        const st = getTinyAsrStatusSafe();
+        const ready = !!(st && st.nativeReady && st.downloaded && st.downloaded[lang]);
+        dot.className = ready
+          ? 'w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.85)]'
+          : 'w-1.5 h-1.5 rounded-full bg-slate-500';
+      }
+
+      function renderTinyAsrPacksModal() {
+        const listEl = document.getElementById('tasr-packs-list');
+        const noteEl = document.getElementById('tasr-env-note');
+        const progWrap = document.getElementById('tasr-dl-progress-wrap');
+        const progLbl = document.getElementById('tasr-dl-label');
+        const progPct = document.getElementById('tasr-dl-pct');
+        const progBar = document.getElementById('tasr-dl-bar');
+        if (!listEl) return;
+
+        const st = getTinyAsrStatusSafe();
+        const isNative = !!(st && st.nativeReady);
+        if (noteEl) {
+          if (!st) {
+            noteEl.textContent = 'Preview mode: TinyASR native offline packs download & run inside your installed Android APK (using browser mic fallback here).';
+          } else if (!isNative) {
+            noteEl.textContent = 'Native TinyASR ARM64 library is not active on this device CPU. Browser voice fallback will be used.';
+          } else if (st.lastError) {
+            noteEl.textContent = 'Last status: ' + st.lastError;
+          } else {
+            noteEl.textContent = 'Download any language pack once (~32–38 MB + 2 MB VAD) for 100% offline speech-to-text on your phone CPU.';
+          }
+        }
+
+        if (progWrap) {
+          if (st && st.downloading) {
+            progWrap.classList.remove('hidden');
+            const pObj = TINYASR_PACKS.find(p => p.code === st.downloadLang);
+            if (progLbl) progLbl.textContent = `Downloading ${pObj ? pObj.name : st.downloadLang}...`;
+            if (progPct) progPct.textContent = `${st.downloadPct || 0}%`;
+            if (progBar) progBar.style.width = `${Math.min(100, st.downloadPct || 0)}%`;
+          } else {
+            progWrap.classList.add('hidden');
+          }
+        }
+
+        listEl.innerHTML = TINYASR_PACKS.map(p => {
+          const isDl = !!(st && st.downloaded && st.downloaded[p.code]);
+          const isThisDl = !!(st && st.downloading && st.downloadLang === p.code);
+          const isSel = (state.voiceLang || 'en') === p.code;
+          return `
+            <div class="rounded-2xl bg-slate-900/90 border ${isSel ? 'border-cyan-400/50' : 'border-slate-800'} p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-extrabold text-white">${p.name}</span>
+                  <span class="text-xs text-cyan-300 font-bold">(${p.native})</span>
+                </div>
+                <div class="text-[10px] mt-0.5 ${isDl ? 'text-emerald-300 font-bold' : 'text-slate-400'}">
+                  ${isDl ? 'Offline Ready · ' + p.size : isThisDl ? 'Downloading ' + (st.downloadPct || 0) + '%...' : 'Not downloaded · ' + p.size}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${isDl ? `
+                  <button type="button" data-tasr-use="${p.code}" class="px-2.5 py-1.5 rounded-full text-[10px] font-extrabold ${isSel ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/40'}">${isSel ? 'Active' : 'Use'}</button>
+                  <button type="button" data-tasr-del="${p.code}" class="px-2 py-1.5 rounded-full bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-[10px] font-bold">Del</button>
+                ` : `
+                  <button type="button" data-tasr-dl="${p.code}" ${(!isNative || (st && st.downloading)) ? 'disabled' : ''} class="px-3 py-1.5 rounded-full bg-cyan-400 hover:bg-cyan-300 disabled:opacity-40 text-slate-950 font-black text-[11px]">${isThisDl ? '...' : 'Download'}</button>
+                `}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-tasr-dl]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!window.AscendVoice) return;
+            window.AscendVoice.downloadLanguage(btn.dataset.tasrDl);
+            startTinyAsrPoll();
+            renderTinyAsrPacksModal();
+          });
+        });
+        listEl.querySelectorAll('[data-tasr-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!window.AscendVoice) return;
+            window.AscendVoice.deleteLanguage(btn.dataset.tasrDel);
+            renderTinyAsrPacksModal();
+            updateTinyAsrStripDot();
+          });
+        });
+        listEl.querySelectorAll('[data-tasr-use]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.voiceLang = btn.dataset.tasrUse;
+            saveState();
+            renderTinyAsrPacksModal();
+            renderProCoach();
+          });
+        });
+        updateTinyAsrStripDot();
+      }
+
+      function startTinyAsrPoll() {
+        if (tinyAsrPollIv) clearInterval(tinyAsrPollIv);
+        tinyAsrPollIv = setInterval(() => {
+          const modal = document.getElementById('modal-tinyasr-packs');
+          const st = getTinyAsrStatusSafe();
+          if (modal && !modal.classList.contains('hidden')) renderTinyAsrPacksModal();
+          updateTinyAsrStripDot();
+          if (!st || !st.downloading) {
+            clearInterval(tinyAsrPollIv);
+            tinyAsrPollIv = null;
+          }
+        }, 500);
+      }
+
+      function openTinyAsrPacksModal() {
+        renderTinyAsrPacksModal();
+        const modal = document.getElementById('modal-tinyasr-packs');
+        if (modal) modal.classList.remove('hidden');
+        const st = getTinyAsrStatusSafe();
+        if (st && st.downloading) startTinyAsrPoll();
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      document.getElementById('btn-tasr-close')?.addEventListener('click', () => {
+        document.getElementById('modal-tinyasr-packs')?.classList.add('hidden');
+        if (tinyAsrPollIv) { clearInterval(tinyAsrPollIv); tinyAsrPollIv = null; }
+      });
+
+      document.addEventListener('click', (e) => {
+        const langBtn = e.target.closest('.tasr-lang-pill');
+        if (langBtn && langBtn.dataset.voiceLang) {
+          state.voiceLang = langBtn.dataset.voiceLang;
+          saveState();
+          document.querySelectorAll('.tasr-lang-pill').forEach(b => {
+            const act = b.dataset.voiceLang === state.voiceLang;
+            b.className = 'tasr-lang-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold transition ' +
+              (act ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40' : 'text-slate-400 hover:text-white border border-transparent');
+          });
+          updateTinyAsrStripDot();
+          return;
+        }
+        if (e.target.closest('#btn-open-tasr-packs')) {
+          openTinyAsrPacksModal();
+        }
+      });
+
+      window.__onAscendVoiceEvent = function(rawPayload) {
         const micBtn = document.getElementById('btn-coach-mic');
         const inputEl = document.getElementById('coach-chat-input');
+        let msg = null;
+        try { msg = typeof rawPayload === 'string' ? JSON.parse(rawPayload) : rawPayload; } catch (e) { return; }
+        if (!msg || !msg.type) return;
+
+        if (msg.type === 'started') {
+          tinyAsrListening = true;
+          tinyAsrCommittedWords = [];
+          tinyAsrPartialWords = [];
+          micBtn?.classList.add('animate-pulse', 'text-rose-300', 'border-rose-400/70');
+          const lbl = msg.lang === 'hi' ? 'Hindi' : msg.lang === 'gu' ? 'Gujarati' : 'English';
+          showToast('[ TINYASR OFFLINE ]', `Listening in ${lbl} (tap mic to stop)...`, 'cyan');
+        } else if (msg.type === 'events' && Array.isArray(msg.data)) {
+          for (const ev of msg.data) {
+            if (ev.type === 'commit' && Array.isArray(ev.words)) {
+              tinyAsrCommittedWords.push(...ev.words);
+              tinyAsrPartialWords = [];
+            } else if (ev.type === 'replace' && Array.isArray(ev.words)) {
+              tinyAsrCommittedWords = ev.words.slice();
+              tinyAsrPartialWords = [];
+            } else if (ev.type === 'partial') {
+              tinyAsrPartialWords = [...(ev.open || []), ...(ev.tail || [])];
+            }
+          }
+          const combined = joinTinyAsrWords([...tinyAsrCommittedWords, ...tinyAsrPartialWords]);
+          if (inputEl && combined) {
+            inputEl.value = combined;
+          }
+        } else if (msg.type === 'done') {
+          tinyAsrListening = false;
+          micBtn?.classList.remove('animate-pulse', 'text-rose-300', 'border-rose-400/70');
+          if (inputEl) inputEl.focus();
+        } else if (msg.type === 'missing_model') {
+          tinyAsrListening = false;
+          micBtn?.classList.remove('animate-pulse', 'text-rose-300', 'border-rose-400/70');
+          openTinyAsrPacksModal();
+        } else if (msg.type === 'perm_needed') {
+          tinyAsrListening = false;
+          micBtn?.classList.remove('animate-pulse', 'text-rose-300', 'border-rose-400/70');
+          showToast('[ MIC PERMISSION ]', 'Allow microphone access and tap mic again.', 'gold');
+        } else if (msg.type === 'error') {
+          tinyAsrListening = false;
+          micBtn?.classList.remove('animate-pulse', 'text-rose-300', 'border-rose-400/70');
+          showToast('[ TINYASR ERROR ]', msg.message || 'Offline voice error.', 'gold');
+        }
+      };
+
+      async function startCoachVoiceInput() {
+        const micBtn = document.getElementById('btn-coach-mic');
+        const inputEl = document.getElementById('coach-chat-input');
+        const voiceLang = state.voiceLang || 'en';
+
+        // 1. Prefer native offline TinyASR when running in Android APK
+        const st = getTinyAsrStatusSafe();
+        if (st && st.nativeReady && window.AscendVoice) {
+          if (tinyAsrListening || st.recording) {
+            window.AscendVoice.stopListening();
+            tinyAsrListening = false;
+            micBtn?.classList.remove('animate-pulse', 'text-rose-300', 'border-rose-400/70');
+            return;
+          }
+          if (st.downloaded && st.downloaded[voiceLang]) {
+            window.AscendVoice.startListening(voiceLang);
+            return;
+          }
+          // Language pack not downloaded yet -> open pack manager
+          openTinyAsrPacksModal();
+          showToast('[ DOWNLOAD PACK ]', `Download the ${voiceLang.toUpperCase()} TinyASR pack for offline voice.`, 'cyan');
+          return;
+        }
+
+        // 2. Browser / Canvas preview fallback (Web Speech API)
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) {
           showToast('[ VOICE UNAVAILABLE ]', 'Speech input is not supported on this browser/device.', 'gold');
           return;
@@ -9531,7 +9818,7 @@
         if (!micOk) return;
         const rec = new SR();
         activeRecognition = rec;
-        rec.lang = SPEECH_LANG_MAP[state.language || 'en'] || 'en-IN';
+        rec.lang = SPEECH_LANG_MAP[voiceLang] || 'en-IN';
         rec.interimResults = false;
         rec.maxAlternatives = 1;
         micBtn?.classList.add('animate-pulse', 'text-rose-300', 'border-rose-400/70');
