@@ -996,6 +996,115 @@ jobs:
             console.log("Added AscendStepCounter (TYPE_STEP_COUNTER) bridge to MainActivity.java.");
           EOF
 
+      - name: Add native Android Location & GPS permission bridge (AscendLocation)
+        run: |
+          node << 'EOF'
+            const fs = require("fs");
+            const path = require("path");
+            function findMainActivity(dir) {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) {
+                  const found = findMainActivity(full);
+                  if (found) return found;
+                } else if (entry.name === "MainActivity.java") {
+                  return full;
+                }
+              }
+              return null;
+            }
+            const mainPath = findMainActivity("android/app/src/main/java");
+            if (!mainPath) { console.log("MainActivity.java not found"); process.exit(1); }
+            let src = fs.readFileSync(mainPath, "utf8");
+            if (src.includes("AscendLocationBridge")) {
+              console.log("AscendLocationBridge already injected.");
+              process.exit(0);
+            }
+            if (src.includes("addJavascriptInterface(")) {
+              src = src.replace(
+                /(addJavascriptInterface\([^;]+;\s*)/,
+                "$1\n        this.bridge.getWebView().addJavascriptInterface(new AscendLocationBridge(), \"AscendLocation\");\n"
+              );
+            }
+            const locBridgeCode = [
+              "",
+              "    private boolean hasLocationPermInternal() {",
+              "        return androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED",
+              "            || androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED;",
+              "    }",
+              "",
+              "    private boolean isGpsEnabledInternal() {",
+              "        try {",
+              "            android.location.LocationManager lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);",
+              "            if (lm == null) return false;",
+              "            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {",
+              "                return lm.isLocationEnabled();",
+              "            }",
+              "            return lm.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER)",
+              "                || lm.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER);",
+              "        } catch (Exception e) { return false; }",
+              "    }",
+              "",
+              "    public class AscendLocationBridge {",
+              "        @android.webkit.JavascriptInterface",
+              "        public boolean hasPermission() {",
+              "            return hasLocationPermInternal();",
+              "        }",
+              "",
+              "        @android.webkit.JavascriptInterface",
+              "        public boolean isGpsEnabled() {",
+              "            return isGpsEnabledInternal();",
+              "        }",
+              "",
+              "        @android.webkit.JavascriptInterface",
+              "        public String getStatus() {",
+              "            return \"{\\\"hasPermission\\\":\" + hasLocationPermInternal() + \",\\\"gpsEnabled\\\":\" + isGpsEnabledInternal() + \"}\";",
+              "        }",
+              "",
+              "        @android.webkit.JavascriptInterface",
+              "        public void requestPermission() {",
+              "            runOnUiThread(() -> {",
+              "                try {",
+              "                    androidx.core.app.ActivityCompat.requestPermissions(",
+              "                        MainActivity.this,",
+              "                        new String[]{ android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION },",
+              "                        4901",
+              "                    );",
+              "                } catch (Exception ignored) {}",
+              "            });",
+              "        }",
+              "",
+              "        @android.webkit.JavascriptInterface",
+              "        public void openLocationSettings() {",
+              "            runOnUiThread(() -> {",
+              "                try {",
+              "                    android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS);",
+              "                    startActivity(i);",
+              "                } catch (Exception ignored) {}",
+              "            });",
+              "        }",
+              "",
+              "        @android.webkit.JavascriptInterface",
+              "        public void openAppSettings() {",
+              "            runOnUiThread(() -> {",
+              "                try {",
+              "                    android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);",
+              "                    i.setData(android.net.Uri.fromParts(\"package\", getPackageName(), null));",
+              "                    startActivity(i);",
+              "                } catch (Exception ignored) {}",
+              "            });",
+              "        }",
+              "    }",
+              ""
+            ].join("\n");
+
+            const lastBrace = src.lastIndexOf("}");
+            if (lastBrace === -1) { console.log("No closing brace in MainActivity.java"); process.exit(1); }
+            src = src.slice(0, lastBrace) + locBridgeCode + "}\n";
+            fs.writeFileSync(mainPath, src, "utf8");
+            console.log("Added AscendLocation bridge to MainActivity.java.");
+          EOF
+
       - name: Apply custom Ascend OS launcher icon & splash screen
         run: |
           if [ -f "icon.png" ]; then
